@@ -448,8 +448,19 @@ main.portal-main {
 .barra-previsao-min {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px;
   background: var(--painel); border: 1px solid var(--linha); border-radius: 12px;
-  padding: 11px 18px; box-shadow: var(--shadow);
+  padding: 10px 16px; box-shadow: var(--shadow);
 }
+.barra-prev-esq { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.btn-gerar-min {
+  font: inherit; font-weight: 650; font-size: 13.5px;
+  color: var(--botao-tinta); background: var(--botao);
+  border: 0; border-radius: 8px; padding: 7px 16px; cursor: pointer;
+  white-space: nowrap;
+}
+.btn-gerar-min:hover { background: var(--botao-hover); }
+.retangulo.vazio { border-left-color: var(--linha-forte); }
+.retangulo.vazio .numero { color: var(--vazio); font-weight: 400; }
+.retangulo.vazio .estagio-texto { color: var(--suave); font-weight: 500; }
 .barra-prev-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 13.5px; color: var(--tinta2); }
 .barra-prev-meta strong { color: var(--tinta); font-weight: 700; }
 .barra-prev-sep { color: var(--linha-forte); }
@@ -1250,10 +1261,13 @@ main.portal-main {
         <!-- Sub-aba 2.1: Previsão & Patamares -->
         <div class="painel-sub" id="painel-gerar-previsao">
           <div class="barra-previsao-min" aria-label="Base de dados e modelos">
-            <div class="barra-prev-meta">
-              <span>Últimos dados: <strong id="marco-data">—</strong></span>
-              <span class="barra-prev-sep" aria-hidden="true">·</span>
-              <span id="marco-sinan">—</span>
+            <div class="barra-prev-esq">
+              <button type="button" class="btn-gerar-min" id="gerar">Gerar previsão</button>
+              <div class="barra-prev-meta">
+                <span>Últimos dados: <strong id="marco-data">—</strong></span>
+                <span class="barra-prev-sep" aria-hidden="true">·</span>
+                <span id="marco-sinan">—</span>
+              </div>
             </div>
             <div class="barra-prev-modelo" role="group" aria-label="Selecionar modelo">
               <span>Modelo:</span>
@@ -2213,7 +2227,7 @@ main.portal-main {
   ];
 
   var janelaPatamar = 'tudo';
-  var mostrarPrevisaoFutura = true;
+  var mostrarPrevisaoFutura = false;
   var vista = null;
   var horizonteDaRetrospectiva = null;
   var botoesJanelaPatamar = [], botaoTogglePrevisao = null, botoesDaRetrospectiva = [];
@@ -2583,8 +2597,9 @@ main.portal-main {
     botaoTogglePrevisao.style.setProperty('--cor', 'var(--serie-casos)');
     botaoTogglePrevisao.appendChild(elemento('span', 'amostra tracejada'));
     botaoTogglePrevisao.appendChild(document.createTextNode('Previsão'));
-    botaoTogglePrevisao.setAttribute('aria-pressed', 'true');
+    botaoTogglePrevisao.setAttribute('aria-pressed', 'false');
     botaoTogglePrevisao.addEventListener('click', function () {
+      if (!previsaoGerada) { gerarPrevisao(); return; }
       mostrarPrevisaoFutura = !mostrarPrevisaoFutura;
       botaoTogglePrevisao.setAttribute('aria-pressed', mostrarPrevisaoFutura ? 'true' : 'false');
       desenharPatamares();
@@ -2646,14 +2661,14 @@ main.portal-main {
     var rec = document.getElementById('retangulos');
     var anoDados = somarDias(lerData(previsao.origem), 6).getFullYear();
     previsao.horizontes.forEach(function (item) {
-      var raiz = elemento('div', 'retangulo');
+      var raiz = elemento('div', 'retangulo vazio');
       raiz.appendChild(elemento('p', 'prazo', item.rotulo));
       raiz.appendChild(elemento('p', 'alvo-curto', semanaCurta(item.semana_alvo, anoDados)));
       var linhaVal = elemento('div', 'linha-valor');
       var num = elemento('p', 'numero', '—');
-      var uni = elemento('span', 'unidade', 'casos');
+      var uni = elemento('span', 'unidade', '');
       linhaVal.appendChild(num); linhaVal.appendChild(uni);
-      var estagioEl = elemento('p', 'estagio-texto', '—');
+      var estagioEl = elemento('p', 'estagio-texto', 'Clique em Gerar previsão');
       raiz.appendChild(linhaVal); raiz.appendChild(estagioEl);
       rec.appendChild(raiz);
       retangulos.push({ item: item, raiz: raiz, numero: num, unidade: uni, estagio: estagioEl });
@@ -2715,6 +2730,7 @@ main.portal-main {
     escolher(modeloAtual);
   })();
 
+  document.getElementById('gerar').addEventListener('click', gerarPrevisao);
   document.getElementById('ver-previsao').addEventListener('click', verAPrevisao);
   document.getElementById('restaurar-zoom').addEventListener('click', restaurarVista);
 
@@ -2736,9 +2752,6 @@ main.portal-main {
     }
     if (areaDosPatamares.clientWidth > 0) { desenharPatamares(); }
   }
-
-  // Pré-gera a previsão para que o painel já abra completo na apresentação!
-  gerarPrevisao();
 
   /* ======================================================================== */
   /* MÓDULO 2: ALERTAS DE NOTIFICAÇÕES — SILMARA BARNABÉ (ENIAC 2026)         */
