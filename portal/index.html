@@ -668,32 +668,32 @@ main.portal-main {
   background: linear-gradient(155deg, #0f2f5f 0%, #1a56a0 100%);
   color: #ffffff;
   border-radius: 14px;
-  padding: 26px 20px;
+  padding: 22px 20px;
   text-align: center;
   box-shadow: 0 6px 18px rgba(26, 86, 160, .2);
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
-  min-height: 185px;
+  min-height: 150px;
 }
 .arvore-raiz strong { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
 .arvore-raiz span { font-size: 13px; color: #cfe2fa; line-height: 1.4; }
-.arvore-conectores { width: 78px; height: 296px; display: block; }
-.arvore-ramos { display: flex; flex-direction: column; gap: 12px; }
+.arvore-conectores { width: 78px; height: 224px; display: block; }
+.arvore-ramos { display: flex; flex-direction: column; gap: 10px; }
 .ramo-card {
   background: var(--cartao);
   border: 1px solid var(--linha);
-  border-left: 4px solid var(--botao);
+  border-left: 4px solid var(--e2-cor);
   border-radius: 11px;
-  padding: 12px 16px;
+  padding: 13px 16px;
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
 }
-.ramo-card.destaque-curto { border-left-color: var(--turquesa-vivo); background: var(--turquesa-bg); border-color: var(--turquesa-linha); border-left-width: 4px; }
+.ramo-card.destaque-curto { border-left-color: var(--e1-cor); background: var(--e1-bg); border-color: var(--e1-linha); border-left-width: 4px; }
 .ramo-esq strong { font-size: 15.5px; font-weight: 750; color: var(--tinta); }
-.ramo-esq span { display: block; font-size: 12.5px; color: var(--tinta2); }
-.ramo-dir { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.ramo-pill {
-  padding: 3px 10px; border-radius: 999px; background: var(--painel);
-  border: 1px solid var(--linha-forte); color: var(--tinta); font-weight: 600;
+.ramo-dir { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ramo-status {
+  padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 650; border: 1px solid;
 }
+.ramo-status.ok { background: var(--painel); color: var(--e1-tinta); border-color: var(--e1-linha); }
+.ramo-status.refinar { background: var(--e2-bg); color: var(--e2-tinta); border-color: var(--e2-linha); }
 @media (max-width: 820px) {
   .caminho-simples { flex-direction: column; align-items: stretch; }
   .caminho-seta { text-align: center; transform: rotate(90deg); }
@@ -1157,58 +1157,34 @@ main.portal-main {
           <div class="arvore-previsao">
             <div class="arvore-raiz">
               <strong>Previsão</strong>
-              <span>Casos confirmados em Porto Alegre · 4 horizontes simultâneos</span>
+              <span>Casos confirmados · 4 horizontes</span>
             </div>
-            <svg class="arvore-conectores" viewBox="0 0 78 296" fill="none" aria-hidden="true">
-              <path d="M0 148 C38 148, 36 34, 78 34" stroke="var(--turquesa-vivo)" stroke-width="2.4"/>
-              <path d="M0 148 C38 148, 38 110, 78 110" stroke="var(--botao)" stroke-width="2.2"/>
-              <path d="M0 148 C38 148, 38 186, 78 186" stroke="var(--botao)" stroke-width="2.2"/>
-              <path d="M0 148 C38 148, 36 262, 78 262" stroke="var(--botao)" stroke-width="2.2"/>
-              <circle cx="75" cy="34" r="3.5" fill="var(--turquesa-vivo)"/>
-              <circle cx="75" cy="110" r="3.5" fill="var(--botao)"/>
-              <circle cx="75" cy="186" r="3.5" fill="var(--botao)"/>
-              <circle cx="75" cy="262" r="3.5" fill="var(--botao)"/>
+            <svg class="arvore-conectores" viewBox="0 0 78 224" fill="none" aria-hidden="true">
+              <path d="M0 112 C38 112, 36 25, 78 25" stroke="var(--e1-cor)" stroke-width="2.4"/>
+              <path d="M0 112 C38 112, 38 83, 78 83" stroke="var(--e2-cor)" stroke-width="2.2"/>
+              <path d="M0 112 C38 112, 38 141, 78 141" stroke="var(--e2-cor)" stroke-width="2.2"/>
+              <path d="M0 112 C38 112, 36 199, 78 199" stroke="var(--e2-cor)" stroke-width="2.2"/>
+              <circle cx="75" cy="25" r="3.5" fill="var(--e1-cor)"/>
+              <circle cx="75" cy="83" r="3.5" fill="var(--e2-cor)"/>
+              <circle cx="75" cy="141" r="3.5" fill="var(--e2-cor)"/>
+              <circle cx="75" cy="199" r="3.5" fill="var(--e2-cor)"/>
             </svg>
             <div class="arvore-ramos">
               <div class="ramo-card destaque-curto">
-                <div class="ramo-esq">
-                  <strong>1 semana</strong>
-                  <span>Maior ganho: erro cai pela metade vs. repetir ano anterior</span>
-                </div>
-                <div class="ramo-dir">
-                  <span class="ramo-pill">Erro: 102 casos/sem</span>
-                  <span class="ramo-pill">Alertas: 23 / 24</span>
-                </div>
+                <div class="ramo-esq"><strong>1 semana</strong></div>
+                <div class="ramo-dir"><span class="ramo-status ok">Confiável</span></div>
               </div>
               <div class="ramo-card">
-                <div class="ramo-esq">
-                  <strong>1 mês</strong>
-                  <span>4 semanas à frente · alta detecção de semanas de Alerta</span>
-                </div>
-                <div class="ramo-dir">
-                  <span class="ramo-pill">Erro: 206 casos/sem</span>
-                  <span class="ramo-pill">Alertas: 26 / 27</span>
-                </div>
+                <div class="ramo-esq"><strong>1 mês</strong></div>
+                <div class="ramo-dir"><span class="ramo-status refinar">Precisa de refinamento</span></div>
               </div>
               <div class="ramo-card">
-                <div class="ramo-esq">
-                  <strong>2 meses</strong>
-                  <span>8 semanas à frente · antecedência para mobilização de campo</span>
-                </div>
-                <div class="ramo-dir">
-                  <span class="ramo-pill">Erro: 234 casos/sem</span>
-                  <span class="ramo-pill">Alertas: 23 / 28</span>
-                </div>
+                <div class="ramo-esq"><strong>2 meses</strong></div>
+                <div class="ramo-dir"><span class="ramo-status refinar">Precisa de refinamento</span></div>
               </div>
               <div class="ramo-card">
-                <div class="ramo-esq">
-                  <strong>3 meses</strong>
-                  <span>12 semanas à frente · leitura exploratória de médio prazo</span>
-                </div>
-                <div class="ramo-dir">
-                  <span class="ramo-pill">Erro: 260 casos/sem</span>
-                  <span class="ramo-pill">Alertas: 12 / 28</span>
-                </div>
+                <div class="ramo-esq"><strong>3 meses</strong></div>
+                <div class="ramo-dir"><span class="ramo-status refinar">Precisa de refinamento</span></div>
               </div>
             </div>
           </div>
