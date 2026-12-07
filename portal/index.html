@@ -1317,7 +1317,7 @@ main.portal-main {
             </div>
             <div class="area area-patamares" id="area-patamares"></div>
             <p class="legenda-patamares">
-              <strong>Sólidas:</strong> observados por ano · <strong>Tracejada preta:</strong> previsão até dez/2026 · <strong>Tracejada azul:</strong> jan/2027 · Arraste para zoom.
+              <strong>Linha sólida:</strong> casos confirmados (2018–2026) · <strong>Tracejada azul:</strong> previsão contínua até jan/2027 · <strong>Tracejada laranja:</strong> retrospectiva (quando ligada) · Arraste para aproximar.
             </p>
             <p class="nota-patamares">
               Cortes fixos do Plano Municipal 2026 (10, 30 e 50 casos/100 mil hab./sem).
@@ -2205,10 +2205,9 @@ main.portal-main {
     return { linha: linha, area: area };
   }
 
-  /* Gráfico de Patamares */
-  var MARGEM_PATAMARES = { esquerda: 52, direita: 16, topo: 22, base: 36 };
+  /* Gráfico de Patamares — Linha do tempo contínua (2018–2027) */
+  var MARGEM_PATAMARES = { esquerda: 52, direita: 22, topo: 24, base: 42 };
   var NOMES_DAS_FAIXAS = ['Normalidade', 'Mobilização', 'Alerta', 'Epidemia'];
-  var ANO_DO_EIXO = Number(previsao.data_de_referencia.slice(0, 4));
   var curva = previsao.curva;
   var areaDosPatamares = document.getElementById('area-patamares');
   var dicaDosPatamares = elemento('div', 'dica'); dicaDosPatamares.hidden = true;
@@ -2218,19 +2217,15 @@ main.portal-main {
   function casosDaCurva(chave) {
     return curva.por_modelo[chave].previsto.map(function (v) { return casosExibidos(v); });
   }
-  function dataNoAnoDoEixo(texto) {
-    var p = texto.split('-'), mes = Number(p[1]) - 1;
-    var ms = Date.UTC(ANO_DO_EIXO, mes, Number(p[2]));
-    if (new Date(ms).getUTCMonth() !== mes) { ms = Date.UTC(ANO_DO_EIXO, mes + 1, 0); }
-    return ms;
-  }
-  var pontosPorAno = {};
+
+  var pontosObservados = [];
   (function () {
     for (var i = 0; i < series.datas.length; i += 1) {
-      var ano = Number(series.datas[i].slice(0, 4));
-      if (ano > ANO_DO_EIXO) { continue; }
-      if (!pontosPorAno[ano]) { pontosPorAno[ano] = []; }
-      pontosPorAno[ano].push({ ms: dataNoAnoDoEixo(series.datas[i]), data: series.datas[i], valor: ehNumero(series.casos[i]) ? series.casos[i] : null });
+      pontosObservados.push({
+        ms: dataEmMs(series.datas[i]),
+        data: series.datas[i],
+        valor: ehNumero(series.casos[i]) ? series.casos[i] : null
+      });
     }
   })();
 
@@ -2239,28 +2234,30 @@ main.portal-main {
     { h: null, rotulo: 'Desligada' }, { h: 1, rotulo: '1 sem' }, { h: 4, rotulo: '1 mês' }, { h: 8, rotulo: '2 meses' }, { h: 12, rotulo: '3 meses' }
   ];
   var ROTULO_DA_QUALIDADE = { calibracao: 'calibração', avaliacao: 'avaliação', demonstracao: 'demonstração' };
-  var X_COMPLETO = { x0: Date.UTC(ANO_DO_EIXO, 0, 1), x1: Date.UTC(ANO_DO_EIXO, 11, 31) };
-  var PRIMEIRO_DOMINGO_DO_EIXO = (function () {
-    for (var i = 0; i < series.datas.length; i += 1) {
-      if (Number(series.datas[i].slice(0, 4)) === ANO_DO_EIXO) { return dataEmMs(series.datas[i]); }
-    }
-    return Date.UTC(ANO_DO_EIXO, 0, 1);
-  })();
+
+  var PRIMEIRO_MS_SERIE = dataEmMs(series.datas[0]);
+  var ULTIMO_MS_PREVISAO = dataEmMs(curva.semanas_alvo[curva.semanas_alvo.length - 1]);
+  var X_COMPLETO = { x0: Date.UTC(2018, 0, 1), x1: ULTIMO_MS_PREVISAO + 24 * UM_DIA };
+
+  var JANELAS_PATAMARES = [
+    { chave: 'tudo', rotulo: 'Tudo (2018–2027)', x0: X_COMPLETO.x0, x1: X_COMPLETO.x1 },
+    { chave: '2022', rotulo: '2022–2027', x0: Date.UTC(2022, 0, 1), x1: X_COMPLETO.x1 },
+    { chave: '2024', rotulo: '2024–2027', x0: Date.UTC(2024, 0, 1), x1: X_COMPLETO.x1 },
+    { chave: '2025', rotulo: '2025–2027', x0: Date.UTC(2025, 0, 1), x1: X_COMPLETO.x1 }
+  ];
+
+  var janelaPatamar = 'tudo';
+  var mostrarPrevisaoFutura = true;
   var vista = null;
   var horizonteDaRetrospectiva = null;
-  var ligadas = { previsao: true };
-  ligadas[ANO_DO_EIXO] = true;
-  ligadas[ANO_DO_EIXO - 1] = true; // Liga 2025 junto para contraste imediato com a epidemia!
-  var botoesDosPatamares = [], botoesDaRetrospectiva = [];
+  var botoesJanelaPatamar = [], botaoTogglePrevisao = null, botoesDaRetrospectiva = [];
 
-  var CURVAS = (function () {
-    var lista = [{ chave: 'previsao', rotulo: 'Previsão', cor: 'var(--serie-casos)', tracejada: true }];
-    for (var ano = ANO_DO_EIXO; ano >= PRIMEIRO_ANO; ano -= 1) {
-      var pos = ANO_DO_EIXO - ano;
-      lista.push({ chave: String(ano), rotulo: String(ano), tracejada: false, cor: pos === 0 ? 'var(--tinta)' : 'var(--ano-' + Math.min(pos, 8) + ')' });
+  function limitesDaJanelaAtual() {
+    for (var i = 0; i < JANELAS_PATAMARES.length; i += 1) {
+      if (JANELAS_PATAMARES[i].chave === janelaPatamar) { return JANELAS_PATAMARES[i]; }
     }
-    return lista;
-  })();
+    return JANELAS_PATAMARES[0];
+  }
 
   function pontosDaPrevisao() {
     var casos = casosDaCurva(modeloAtual), prazos = {};
@@ -2268,42 +2265,33 @@ main.portal-main {
       var it = previsao.horizontes[h];
       prazos[it.h - 1] = { h: it.h, rotulo: it.rotulo, estagio: it.por_modelo[modeloAtual].estagio };
     }
-    var fimDoAno = [], anoSeguinte = [];
+    var pts = [];
     for (var i = 0; i < curva.semanas_alvo.length; i += 1) {
-      var pt = { ms: dataNoAnoDoEixo(curva.semanas_alvo[i]), data: curva.semanas_alvo[i], valor: casos[i], prazo: prazos[i] || null, h: i + 1 };
-      if (Number(curva.semanas_alvo[i].slice(0, 4)) <= ANO_DO_EIXO) { fimDoAno.push(pt); } else { anoSeguinte.push(pt); }
+      pts.push({
+        ms: dataEmMs(curva.semanas_alvo[i]),
+        data: curva.semanas_alvo[i],
+        valor: casos[i],
+        prazo: prazos[i] || null,
+        h: i + 1
+      });
     }
-    return { fimDoAno: fimDoAno, anoSeguinte: anoSeguinte };
+    return pts;
   }
-  function pontosDaRetrospectivaDoAno(ano) {
+
+  function pontosDaRetrospectiva() {
     if (horizonteDaRetrospectiva === null) { return []; }
     var serie = previsao.retrospectiva[modeloAtual][String(horizonteDaRetrospectiva)], pontos = [];
     for (var i = 0; i < serie.datas_alvo.length; i += 1) {
-      if (Number(serie.datas_alvo[i].slice(0, 4)) !== ano) { continue; }
-      pontos.push({ ms: dataNoAnoDoEixo(serie.datas_alvo[i]), data: serie.datas_alvo[i], valor: ehNumero(serie.previsto[i]) ? casosExibidos(serie.previsto[i]) : null, rotulo: serie.rotulo[i] });
+      pontos.push({
+        ms: dataEmMs(serie.datas_alvo[i]),
+        data: serie.datas_alvo[i],
+        valor: ehNumero(serie.previsto[i]) ? casosExibidos(serie.previsto[i]) : null,
+        rotulo: serie.rotulo[i]
+      });
     }
     return pontos;
   }
-  function curvasLigadas() {
-    var anos = [], retrospectivas = [];
-    for (var i = CURVAS.length - 1; i >= 0; i -= 1) {
-      var def = CURVAS[i];
-      if (def.chave === 'previsao' || !ligadas[def.chave]) { continue; }
-      var ano = Number(def.chave);
-      anos.push({ definida: def, ano: ano, pontos: pontosPorAno[ano] || [] });
-      var rp = pontosDaRetrospectivaDoAno(ano);
-      if (rp.length > 0) { retrospectivas.push({ definida: def, ano: ano, pontos: rp }); }
-    }
-    var previsoes = (ligadas.previsao && previsaoGerada) ? pontosDaPrevisao() : null;
-    return { anos: anos, retrospectivas: retrospectivas, previsoes: previsoes };
-  }
-  function listasDePontos(c) {
-    var listas = [];
-    c.anos.forEach(function (x) { listas.push(x.pontos); });
-    c.retrospectivas.forEach(function (x) { listas.push(x.pontos); });
-    if (c.previsoes) { listas.push(c.previsoes.fimDoAno, c.previsoes.anoSeguinte); }
-    return listas;
-  }
+
   function maiorValorNoIntervalo(listas, x0, x1) {
     var maior = 0;
     for (var l = 0; l < listas.length; l += 1) {
@@ -2314,6 +2302,7 @@ main.portal-main {
     }
     return maior;
   }
+
   function marcasDoEixoY(minimo, maximo, cortes, pxPorCaso) {
     var candidatos = [1, 2, 5, 10], passoBruto = (maximo - minimo) / 3.2;
     var pot = Math.max(1, Math.pow(10, Math.floor(Math.log(passoBruto) / Math.LN10))), passo = 10 * pot;
@@ -2327,30 +2316,38 @@ main.portal-main {
     }
     return marcas;
   }
-  function desenharEixoDoPatamar(svg, x0, x1, esquerda, direita, base) {
+
+  function desenharEixoDoPatamar(svg, x0, x1, esquerda, direita, base, largura) {
     var dias = (x1 - x0) / UM_DIA;
-    if (dias > 100) { desenharEixoDeMeses(svg, x0, x1, esquerda, direita, base, false); return; }
+    if (dias > 540) { desenharEixoDeAnos(svg, x0, x1, esquerda, direita, base, largura); return; }
+    if (dias > 110) { desenharEixoDeMeses(svg, x0, x1, esquerda, direita, base, true); return; }
     var pxDia = (direita - esquerda) / dias, passos = [1, 2, 7, 14, 28], passo = 28;
-    for (var i = 0; i < passos.length; i += 1) { if (passos[i] * pxDia >= 54) { passo = passos[i]; break; } }
-    var ancora = passo >= 7 ? PRIMEIRO_DOMINGO_DO_EIXO : Math.floor(x0 / UM_DIA) * UM_DIA;
+    for (var i = 0; i < passos.length; i += 1) { if (passos[i] * pxDia >= 56) { passo = passos[i]; break; } }
+    var ancora = passo >= 7 ? PRIMEIRO_MS_SERIE : Math.floor(x0 / UM_DIA) * UM_DIA;
     var k = Math.ceil((x0 - ancora) / (passo * UM_DIA) - 1e-9);
     for (var ms = ancora + k * passo * UM_DIA; ms <= x1 + 1; ms += passo * UM_DIA) {
       var x = esquerda + (ms - x0) / (x1 - x0) * (direita - esquerda), data = new Date(ms);
       svgEl('line', { x1: x, x2: x, y1: base, y2: base + 4, 'class': 'g-marca' }, svg);
-      var anc = x < esquerda + 16 ? 'start' : (x > direita - 16 ? 'end' : 'middle');
-      svgEl('text', { x: x, y: base + 17, 'text-anchor': anc, 'class': 'g-texto' }, svg).textContent = doisDigitos(data.getUTCDate()) + '/' + doisDigitos(data.getUTCMonth() + 1);
+      var anc = x < esquerda + 20 ? 'start' : (x > direita - 20 ? 'end' : 'middle');
+      svgEl('text', { x: x, y: base + 17, 'text-anchor': anc, 'class': 'g-texto' }, svg)
+        .textContent = doisDigitos(data.getUTCDate()) + '/' + doisDigitos(data.getUTCMonth() + 1);
+      if (data.getUTCMonth() === 0 && data.getUTCDate() <= passo) {
+        svgEl('text', { x: x, y: base + 31, 'text-anchor': anc, 'class': 'g-texto', style: 'font-weight:600' }, svg)
+          .textContent = String(data.getUTCFullYear());
+      }
     }
   }
+
   function atualizarBotoesDeZoom() { document.getElementById('restaurar-zoom').disabled = vista === null; }
   function restaurarVista() { vista = null; atualizarBotoesDeZoom(); desenharPatamares(); }
   function verAPrevisao() {
     if (!previsaoGerada) { gerarPrevisao(); }
-    var x0 = Date.UTC(ANO_DO_EIXO, 9, 1), x1 = X_COMPLETO.x1;
-    var ca = curvasLigadas(), lp = [];
-    if (ca.previsoes) { lp.push(ca.previsoes.fimDoAno, ca.previsoes.anoSeguinte); }
-    ca.retrospectivas.forEach(function (r) { lp.push(r.pontos); });
-    var mp = maiorValorNoIntervalo(lp, x0, x1);
-    vista = { x0: x0, x1: x1, y0: 0, y1: Math.max(5, Math.ceil(mp * 1.15)) };
+    mostrarPrevisaoFutura = true;
+    if (botaoTogglePrevisao) { botaoTogglePrevisao.setAttribute('aria-pressed', 'true'); }
+    var x0 = Date.UTC(2026, 8, 20), x1 = X_COMPLETO.x1;
+    var ptsPrev = pontosDaPrevisao();
+    var mp = maiorValorNoIntervalo([ptsPrev], x0, x1);
+    vista = { x0: x0, x1: x1, y0: 0, y1: Math.max(5, Math.ceil(mp * 1.25)) };
     atualizarBotoesDeZoom(); desenharPatamares();
   }
 
@@ -2360,23 +2357,32 @@ main.portal-main {
     var velho = areaDosPatamares.querySelector('svg');
     if (velho) { areaDosPatamares.removeChild(velho); }
     dicaDosPatamares.hidden = true;
-    var altura = largura < 700 ? 320 : 390;
+    var altura = largura < 700 ? 320 : 395;
     var m = MARGEM_PATAMARES, esquerda = m.esquerda, direita = largura - m.direita, topo = m.topo, base = altura - m.base;
     var cortes = patamares.map(function (p) { return p.casos_semana; });
-    var curvasAgora = curvasLigadas(), listas = listasDePontos(curvasAgora);
-    var x0 = vista ? vista.x0 : X_COMPLETO.x0, x1 = vista ? vista.x1 : X_COMPLETO.x1;
-    var maiorDasCurvas = maiorValorNoIntervalo(listas, -Infinity, Infinity);
-    var tetoAuto = Math.max(cortes[cortes.length - 1] * 1.15, maiorDasCurvas * 1.05);
-    var yMin = vista ? vista.y0 : 0, yMax = vista ? vista.y1 : tetoAuto;
+    var jan = limitesDaJanelaAtual();
+    var x0 = vista ? vista.x0 : jan.x0;
+    var x1 = vista ? vista.x1 : jan.x1;
+
+    var ptsPrev = (mostrarPrevisaoFutura && previsaoGerada) ? pontosDaPrevisao() : [];
+    var ptsRetro = pontosDaRetrospectiva();
+    var listas = [pontosObservados, ptsPrev, ptsRetro];
+
+    var maiorNaJanela = maiorValorNoIntervalo(listas, x0, x1);
+    var tetoAuto = Math.max(cortes[cortes.length - 1] * 1.15, maiorNaJanela * 1.06);
+    var yMin = vista ? vista.y0 : 0;
+    var yMax = vista ? vista.y1 : tetoAuto;
+
     function posX(ms) { return esquerda + (ms - x0) / (x1 - x0) * (direita - esquerda); }
     function posY(v) { return base - (v - yMin) / (yMax - yMin) * (base - topo); }
     function dentro(ms, v) { return ms >= x0 && ms <= x1 && v >= yMin && v <= yMax; }
 
-    var svg = svgEl('svg', { width: largura, height: altura, viewBox: '0 0 ' + largura + ' ' + altura, role: 'img', 'aria-label': 'Patamares do plano municipal' });
+    var svg = svgEl('svg', { width: largura, height: altura, viewBox: '0 0 ' + largura + ' ' + altura, role: 'img', 'aria-label': 'Patamares do plano municipal, série contínua 2018 a 2027' });
     areaDosPatamares.insertBefore(svg, areaDosPatamares.firstChild);
     var rec = svgEl('clipPath', { id: 'recorte-patamares' }, svg);
     svgEl('rect', { x: esquerda, y: topo, width: direita - esquerda, height: base - topo }, rec);
 
+    // Faixas do Plano Municipal
     var infs = [0].concat(cortes), sups = cortes.concat([yMax]);
     for (var f = 0; f < 4; f += 1) {
       var inf = Math.max(infs[f], yMin), sup = Math.min(sups[f], yMax);
@@ -2390,6 +2396,8 @@ main.portal-main {
         svgEl('line', { x1: esquerda, x2: direita, y1: yB, y2: yB, style: 'stroke:var(--' + cl + '-cor);stroke-width:1;opacity:.6' }, svg);
       }
     }
+
+    // Eixos
     var marcasY = marcasDoEixoY(yMin, yMax, cortes, (base - topo) / (yMax - yMin));
     marcasY.forEach(function (my) {
       var ym = posY(my.valor);
@@ -2398,117 +2406,115 @@ main.portal-main {
     });
     svgEl('text', { x: 0, y: 12, 'class': 'g-texto' }, svg).textContent = 'casos/sem';
     svgEl('line', { x1: esquerda, x2: direita, y1: base, y2: base, 'class': 'g-base' }, svg);
-    desenharEixoDoPatamar(svg, x0, x1, esquerda, direita, base);
+    desenharEixoDoPatamar(svg, x0, x1, esquerda, direita, base, largura);
 
-    var msUlt = dataNoAnoDoEixo(previsao.origem) + 6 * UM_DIA;
+    // Linha vertical de últimos dados
+    var msUlt = dataEmMs(previsao.origem) + 6 * UM_DIA;
     if (msUlt >= x0 && msUlt <= x1) {
       var xUlt = posX(msUlt);
       svgEl('line', { x1: xUlt, x2: xUlt, y1: topo, y2: base, 'class': 'g-hoje' }, svg);
-      svgEl('text', { x: xUlt - 5, y: topo + 11, 'text-anchor': 'end', 'class': 'g-hoje-texto' }, svg).textContent = 'últimos dados';
+      svgEl('text', { x: xUlt - 6, y: topo + 11, 'text-anchor': 'end', 'class': 'g-hoje-texto' }, svg).textContent = 'últimos dados';
     }
 
+    // Curvas contínuas
     var grupo = svgEl('g', { 'clip-path': 'url(#recorte-patamares)' }, svg);
-    function tracar(pts, estilo, classe) {
+    function tracar(pts, estilo, classe, comArea) {
       var xs = pts.map(function (p) { return posX(p.ms); });
       var vs = pts.map(function (p) { return p.valor; });
       var cams = caminhosSuaves(xs, vs, posY, base);
+      if (comArea && cams.area) {
+        svgEl('path', { d: cams.area, style: 'fill:var(--tinta);fill-opacity:.09;stroke:none' }, grupo);
+      }
       svgEl('path', { d: cams.linha, 'class': classe, style: estilo }, grupo);
-      return { xs: xs, caminhos: cams };
+      return xs;
     }
-    var posAnos = [], posRetros = [], posPrev = null;
-    curvasAgora.anos.forEach(function (it) {
-      var ehCorr = it.ano === ANO_DO_EIXO;
-      var d = tracar(it.pontos, 'stroke:' + it.definida.cor + ';stroke-width:' + (ehCorr ? 2.5 : 1.6), 'g-linha');
-      posAnos.push(d.xs);
-      if (ehCorr && d.caminhos.area) { svgEl('path', { d: d.caminhos.area, style: 'fill:' + it.definida.cor + ';fill-opacity:.1;stroke:none' }, grupo); }
-    });
-    curvasAgora.retrospectivas.forEach(function (it) {
-      posRetros.push(tracar(it.pontos, 'stroke:' + it.definida.cor + ';stroke-width:1.3', 'g-linha g-retro-linha').xs);
-    });
-    if (curvasAgora.previsoes) {
-      var df = tracar(curvasAgora.previsoes.fimDoAno, 'stroke:var(--tinta);stroke-width:2.5', 'g-linha g-previsao-linha');
-      var ds = tracar(curvasAgora.previsoes.anoSeguinte, 'stroke:var(--serie-casos);stroke-width:2.5', 'g-linha g-previsao-linha');
-      posPrev = { fimDoAno: df.xs, anoSeguinte: ds.xs };
-      [{ pts: curvasAgora.previsoes.fimDoAno, xs: df.xs, cor: 'var(--tinta)' }, { pts: curvasAgora.previsoes.anoSeguinte, xs: ds.xs, cor: 'var(--serie-casos)' }].forEach(function (g) {
-        g.pts.forEach(function (pt, idx) {
-          if (!ehNumero(pt.valor)) { return; }
-          svgEl('circle', { cx: g.xs[idx], cy: posY(pt.valor), r: pt.prazo ? 5.5 : 2.5, 'class': pt.prazo ? 'g-ponto' : '', style: 'fill:' + g.cor }, grupo);
-        });
+
+    var xsObs = tracar(pontosObservados, 'stroke:var(--tinta);stroke-width:2', 'g-linha', true);
+    var xsRetro = ptsRetro.length ? tracar(ptsRetro, 'stroke:var(--ano-1);stroke-width:1.8', 'g-linha g-retro-linha', false) : [];
+    var xsPrev = ptsPrev.length ? tracar(ptsPrev, 'stroke:var(--serie-casos);stroke-width:2.6', 'g-linha g-previsao-linha', false) : [];
+
+    // Pontos e rótulos dos 4 horizontes de previsão (agora todos em sequência contínua até jan/2027!)
+    if (ptsPrev.length) {
+      ptsPrev.forEach(function (pt, idx) {
+        if (!ehNumero(pt.valor)) { return; }
+        svgEl('circle', {
+          cx: xsPrev[idx], cy: posY(pt.valor), r: pt.prazo ? 5.5 : 2.5,
+          'class': pt.prazo ? 'g-ponto' : '', style: 'fill:var(--serie-casos)'
+        }, grupo);
       });
-      var comPrazo = curvasAgora.previsoes.fimDoAno.concat(curvasAgora.previsoes.anoSeguinte);
-      var xsCom = posPrev.fimDoAno.concat(posPrev.anoSeguinte);
-      comPrazo.forEach(function (pt, idx) {
+      var diasVisiveis = (x1 - x0) / UM_DIA;
+      ptsPrev.forEach(function (pt, idx) {
         if (!pt.prazo || !ehNumero(pt.valor) || !dentro(pt.ms, pt.valor)) { return; }
-        var ord = ORDEM_DOS_PRAZOS[pt.prazo.h], deg = (ord % 2) * 14;
-        var pertoEsq = xsCom[idx] < esquerda + 115;
-        var xRot = pertoEsq ? Math.max(xsCom[idx] + 10, esquerda + 92) : xsCom[idx];
-        var yRot = pertoEsq ? Math.min(base - 4, posY(pt.valor) - 3) : Math.max(topo + 10, posY(pt.valor) - 11 - deg);
-        var anc = pertoEsq ? 'start' : (xsCom[idx] + 28 > largura ? 'end' : 'middle');
-        svgEl('text', { x: xRot, y: yRot, 'text-anchor': anc, 'class': 'g-rotulo g-rotulo-previsao' }, svg)
-          .textContent = ROTULO_CURTO[pt.prazo.h] || pt.prazo.rotulo;
+        // Na vista muito longa (2018-2027), os 4 prazos ficam pertinho: mostra só 1 sem e 3 meses sem encavalar; em zoom/janelas menores mostra os 4!
+        if (diasVisiveis > 900 && pt.prazo.h !== 12) { return; }
+        var ord = ORDEM_DOS_PRAZOS[pt.prazo.h];
+        var deg = diasVisiveis > 350 ? (ord % 2) * 15 : 0;
+        var anc = xsPrev[idx] + 28 > direita ? 'end' : (xsPrev[idx] < esquerda + 28 ? 'start' : 'middle');
+        svgEl('text', {
+          x: xsPrev[idx], y: Math.max(topo + 12, posY(pt.valor) - 10 - deg),
+          'text-anchor': anc, 'class': 'g-rotulo g-rotulo-previsao'
+        }, svg).textContent = diasVisiveis > 900 ? 'previsão até jan/27' : (ROTULO_CURTO[pt.prazo.h] || pt.prazo.rotulo);
       });
     }
 
+    // Interação: tooltip + zoom por caixa
     var cruz = svgEl('line', { y1: topo, y2: base, 'class': 'g-cruz', style: 'display:none' }, svg);
     var marcs = svgEl('g', {}, svg);
     var cob = svgEl('rect', { x: esquerda, y: topo, width: direita - esquerda, height: base - topo, fill: 'transparent', style: 'touch-action:none;cursor:crosshair' }, svg);
     var caixa = null;
     function esconder() { dicaDosPatamares.hidden = true; cruz.style.display = 'none'; marcs.textContent = ''; }
     escondeDicaDosPatamares = esconder;
+
     function maisProx(pts, ms) {
-      var esc = -1, menor = 3.5 * UM_DIA + 1;
-      for (var i = 0; i < pts.length; i += 1) { var dist = Math.abs(pts[i].ms - ms); if (dist < menor) { menor = dist; esc = i; } }
+      var esc = -1, menor = 4 * UM_DIA;
+      for (var i = 0; i < pts.length; i += 1) {
+        var dist = Math.abs(pts[i].ms - ms);
+        if (dist < menor) { menor = dist; esc = i; }
+      }
       return esc;
     }
     function marcarPt(pt, xs, idx, cor) {
       if (!ehNumero(pt.valor) || !dentro(pt.ms, pt.valor)) { return; }
-      svgEl('circle', { cx: xs[idx], cy: posY(pt.valor), r: 4, 'class': 'g-ponto', style: 'fill:' + cor }, marcs);
+      svgEl('circle', { cx: xs[idx], cy: posY(pt.valor), r: 4.5, 'class': 'g-ponto', style: 'fill:' + cor }, marcs);
     }
     function addLinha(cor, tr, txt) {
       var l = elemento('div', 'v'), am = elemento('span', 'amostra' + (tr ? ' tracejada' : ''));
       am.style.setProperty('--cor', cor); l.appendChild(am); l.appendChild(document.createTextNode(txt)); dicaDosPatamares.appendChild(l);
     }
     function mostrar(ev) {
-      if (!listas.some(function (l) { return l.length > 0; })) { esconder(); return; }
       var x = ev.clientX - svg.getBoundingClientRect().left;
-      var ms = x0 + (x - esquerda) / (direita - esquerda) * (x1 - x0);
-      var sem = Math.max(0, Math.round((ms - PRIMEIRO_DOMINGO_DO_EIXO) / UMA_SEMANA));
-      var msS = PRIMEIRO_DOMINGO_DO_EIXO + sem * UMA_SEMANA, xS = posX(msS);
+      var ms = x0 + limitar((x - esquerda) / (direita - esquerda), 0, 1) * (x1 - x0);
+      var iObs = maisProx(pontosObservados, ms);
+      var iPrev = maisProx(ptsPrev, ms);
+      var iRetro = maisProx(ptsRetro, ms);
+      if (iObs < 0 && iPrev < 0 && iRetro < 0) { esconder(); return; }
+
+      var refPt = iPrev >= 0 ? ptsPrev[iPrev] : (iObs >= 0 ? pontosObservados[iObs] : ptsRetro[iRetro]);
+      var xS = posX(refPt.ms);
       dicaDosPatamares.textContent = ''; marcs.textContent = '';
-      var linhas = 0;
-      dicaDosPatamares.appendChild(elemento('div', 'd', 'Semana de ' + dataCurta(new Date(msS + 12 * 3600000))));
-      if (curvasAgora.previsoes) {
-        [{ rot: 'Previsão 2026', pts: curvasAgora.previsoes.fimDoAno, xs: posPrev.fimDoAno, cor: 'var(--tinta)' },
-         { rot: 'Previsão 2027', pts: curvasAgora.previsoes.anoSeguinte, xs: posPrev.anoSeguinte, cor: 'var(--serie-casos)' }].forEach(function (g) {
-          var idx = maisProx(g.pts, msS);
-          if (idx < 0) { return; }
-          var pt = g.pts[idx];
-          var txt = g.rot + ' (' + dataCurta(lerData(pt.data)) + '): ' + textoDeCasos(pt.valor) + (pt.prazo ? ' · ' + pt.prazo.estagio : '');
-          addLinha(g.cor, true, txt); linhas += 1; marcarPt(pt, g.xs, idx, g.cor);
-        });
+      dicaDosPatamares.appendChild(elemento('div', 'd', 'Semana de ' + dataBrasileira(refPt.data)));
+
+      if (iObs >= 0) {
+        var po = pontosObservados[iObs];
+        addLinha('var(--tinta)', false, 'Confirmados: ' + (ehNumero(po.valor) ? textoDeCasos(po.valor) : 'sem dado'));
+        marcarPt(po, xsObs, iObs, 'var(--tinta)');
       }
-      for (var i = curvasAgora.anos.length - 1; i >= 0; i -= 1) {
-        var it = curvasAgora.anos[i], idxR = maisProx(it.pontos, msS);
-        var retro = null, xsR = null;
-        for (var k = 0; k < curvasAgora.retrospectivas.length; k += 1) {
-          if (curvasAgora.retrospectivas[k].ano === it.ano) { retro = curvasAgora.retrospectivas[k]; xsR = posRetros[k]; }
-        }
-        var idxP = retro ? maisProx(retro.pontos, msS) : -1;
-        if (idxR < 0 && idxP < 0) { continue; }
-        var ptR = idxR >= 0 ? it.pontos[idxR] : null;
-        var dt = ptR ? ptR.data : retro.pontos[idxP].data;
-        var txt = it.definida.rotulo + ' (' + dataCurta(lerData(dt)) + '): ' + (ptR && ehNumero(ptR.valor) ? textoDeCasos(ptR.valor) : 'sem dado');
-        if (retro && idxP >= 0 && ehNumero(retro.pontos[idxP].valor)) {
-          txt += ' · prev. ' + textoDeCasos(retro.pontos[idxP].valor) + ' (' + ROTULO_DA_QUALIDADE[retro.pontos[idxP].rotulo] + ')';
-        }
-        addLinha(it.definida.cor, false, txt); linhas += 1;
-        if (ptR) { marcarPt(ptR, posAnos[i], idxR, it.definida.cor); }
-        if (idxP >= 0) { marcarPt(retro.pontos[idxP], xsR, idxP, it.definida.cor); }
+      if (iRetro >= 0 && ehNumero(ptsRetro[iRetro].valor)) {
+        var pr = ptsRetro[iRetro];
+        addLinha('var(--ano-1)', true, 'Retrospectiva (' + (ROTULO_CURTO[horizonteDaRetrospectiva] || '') + '): ' + textoDeCasos(pr.valor));
+        marcarPt(pr, xsRetro, iRetro, 'var(--ano-1)');
       }
-      if (linhas === 0) { esconder(); return; }
+      if (iPrev >= 0 && ehNumero(ptsPrev[iPrev].valor)) {
+        var pp = ptsPrev[iPrev];
+        var rotP = pp.prazo ? 'Previsão (' + pp.prazo.rotulo + '): ' : 'Previsão: ';
+        addLinha('var(--serie-casos)', true, rotP + textoDeCasos(pp.valor) + (pp.prazo ? ' · ' + pp.prazo.estagio : ''));
+        marcarPt(pp, xsPrev, iPrev, 'var(--serie-casos)');
+      }
+
       cruz.setAttribute('x1', xS); cruz.setAttribute('x2', xS); cruz.style.display = '';
       posicionarDica(dicaDosPatamares, svg, xS);
     }
+
     function posNoSvg(ev) { var r = svg.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
     cob.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'mouse' && ev.button !== 0) { return; }
@@ -2588,21 +2594,33 @@ main.portal-main {
       recGraf.appendChild(bl); painelDeGraficos.push({ definicao: def, area: ar, dica: dc, esconder: null });
     });
 
-    // Chips das curvas dos patamares
+    // Chips de janela temporal + toggle Previsão (eixo contínuo 2018–2027)
     var recPat = document.getElementById('chips-patamares');
-    CURVAS.forEach(function (cd) {
-      var b = elemento('button', 'chip chip-serie'); b.type = 'button';
-      b.style.setProperty('--cor', cd.cor);
-      b.appendChild(elemento('span', 'amostra' + (cd.tracejada ? ' tracejada' : '')));
-      b.appendChild(document.createTextNode(cd.rotulo));
+    botaoTogglePrevisao = elemento('button', 'chip chip-serie');
+    botaoTogglePrevisao.type = 'button';
+    botaoTogglePrevisao.style.setProperty('--cor', 'var(--serie-casos)');
+    botaoTogglePrevisao.appendChild(elemento('span', 'amostra tracejada'));
+    botaoTogglePrevisao.appendChild(document.createTextNode('Previsão'));
+    botaoTogglePrevisao.setAttribute('aria-pressed', 'true');
+    botaoTogglePrevisao.addEventListener('click', function () {
+      mostrarPrevisaoFutura = !mostrarPrevisaoFutura;
+      botaoTogglePrevisao.setAttribute('aria-pressed', mostrarPrevisaoFutura ? 'true' : 'false');
+      desenharPatamares();
+    });
+    recPat.appendChild(botaoTogglePrevisao);
+
+    JANELAS_PATAMARES.forEach(function (jan) {
+      var b = elemento('button', 'chip', jan.rotulo); b.type = 'button';
       b.addEventListener('click', function () {
-        ligadas[cd.chave] = !ligadas[cd.chave];
-        botoesDosPatamares.forEach(function (x) { x.b.setAttribute('aria-pressed', ligadas[x.c] ? 'true' : 'false'); });
+        janelaPatamar = jan.chave;
+        vista = null;
+        atualizarBotoesDeZoom();
+        botoesJanelaPatamar.forEach(function (x) { x.b.setAttribute('aria-pressed', x.c === janelaPatamar ? 'true' : 'false'); });
         desenharPatamares();
       });
-      recPat.appendChild(b); botoesDosPatamares.push({ c: cd.chave, b: b });
+      recPat.appendChild(b); botoesJanelaPatamar.push({ c: jan.chave, b: b });
     });
-    botoesDosPatamares.forEach(function (x) { x.b.setAttribute('aria-pressed', ligadas[x.c] ? 'true' : 'false'); });
+    botoesJanelaPatamar.forEach(function (x) { x.b.setAttribute('aria-pressed', x.c === janelaPatamar ? 'true' : 'false'); });
 
     // Chips retrospectiva
     var recRetro = document.getElementById('chips-retrospectiva');
@@ -2672,8 +2690,8 @@ main.portal-main {
       aviso.classList.remove('invisivel');
     }
     previsaoGerada = true;
-    ligadas.previsao = true;
-    botoesDosPatamares.forEach(function (x) { x.b.setAttribute('aria-pressed', ligadas[x.c] ? 'true' : 'false'); });
+    mostrarPrevisaoFutura = true;
+    if (botaoTogglePrevisao) { botaoTogglePrevisao.setAttribute('aria-pressed', 'true'); }
     desenharPatamares();
   }
 
