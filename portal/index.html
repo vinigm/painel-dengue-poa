@@ -444,61 +444,56 @@ main.portal-main {
 
 /* ===================== MÓDULO VINÍCIUS (ESTILOS PRESERVADOS) ===================== */
 .painel-sub[hidden] { display: none; }
-.previsao-cartao { container-type: inline-size; margin: 14px 0 0; }
-.controles { display: flex; align-items: stretch; flex-wrap: wrap; gap: 14px 24px; padding: 16px 20px; }
-.controles .botao-principal { align-self: center; }
-.controles .modelo-bloco { margin: 0; flex: 1 1 380px; min-width: 0; align-self: center; }
-.patamares-cartao { display: flex; flex-direction: column; margin-top: 14px; padding: 18px 22px 16px; }
+.previsao-cartao { container-type: inline-size; margin: 12px 0 0; }
+.barra-previsao-min {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px;
+  background: var(--painel); border: 1px solid var(--linha); border-radius: 12px;
+  padding: 11px 18px; box-shadow: var(--shadow);
+}
+.barra-prev-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 13.5px; color: var(--tinta2); }
+.barra-prev-meta strong { color: var(--tinta); font-weight: 700; }
+.barra-prev-sep { color: var(--linha-forte); }
+.barra-prev-modelo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); font-weight: 600; }
+.select-modelo {
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--tinta);
+  background: var(--cartao); border: 1px solid var(--linha-forte); border-radius: 8px;
+  padding: 5px 10px; cursor: pointer;
+}
+.select-modelo:focus { outline: 2px solid var(--botao); border-color: var(--botao); }
+
+.patamares-cartao { display: flex; flex-direction: column; margin-top: 12px; padding: 18px 22px 16px; }
 .cabeca-patamares { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin: 0 0 8px; }
 .cabeca-patamares h2 { margin: 0; }
 
-.retangulos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 14px; row-gap: 12px; margin: 0; }
-.retangulo { background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px;
-  display: flex; flex-direction: column; min-width: 0; box-shadow: var(--shadow); }
-@supports (grid-template-rows: subgrid) {
-  .retangulos { grid-template-rows: repeat(6, auto); row-gap: 0; }
-  .retangulo { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
-  @container (max-width: 560px) {
-    .retangulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .retangulo:nth-child(n+3) { margin-top: 12px; }
-  }
+.retangulos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.retangulo {
+  background: var(--painel); border: 1px solid var(--linha); border-left: 4px solid var(--e1-cor);
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; box-shadow: var(--shadow);
+  transition: border-color .15s ease;
 }
-.retangulo > .prazo { grid-row: 1; }
-.retangulo > .alvo { grid-row: 2; }
-.retangulo > .numero { grid-row: 3; }
-.retangulo > .unidade { grid-row: 4; }
-.retangulo > .linha-selo { grid-row: 5; }
-.retangulo > .confianca { grid-row: 6; }
-.prazo { font-weight: 700; margin: 0; font-size: 14.5px; }
-.numero { font-size: clamp(30px, 4.5cqi, 38px); font-weight: 700; line-height: 1.1; margin: 0; padding-top: 8px;
-  font-variant-numeric: tabular-nums; }
-.numero.vazio { color: var(--vazio); font-weight: 400; }
-.unidade { color: var(--tinta2); font-size: 13px; margin: 0 0 6px; min-height: 19px; }
-.linha-selo { min-height: 26px; }
+.retangulo.st-e1 { border-left-color: var(--e1-cor); }
+.retangulo.st-e2 { border-left-color: var(--e2-cor); }
+.retangulo.st-e3 { border-left-color: var(--e3-cor); }
+.retangulo.st-e4 { border-left-color: var(--e4-cor); }
+.retangulo .prazo { font-weight: 700; margin: 0; font-size: 15px; color: var(--tinta); line-height: 1.25; }
+.retangulo .alvo-curto { font-size: 13px; color: var(--suave); margin: 0; line-height: 1.3; }
+.retangulo .linha-valor { display: flex; align-items: baseline; gap: 7px; margin: 8px 0 4px; }
+.retangulo .numero { font-size: 32px; font-weight: 750; line-height: 1; margin: 0; padding: 0; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.retangulo .unidade { color: var(--suave); font-size: 13px; margin: 0; }
+.retangulo .estagio-texto { font-size: 13.5px; font-weight: 650; margin: 0; line-height: 1.3; }
+.retangulo .estagio-texto.e1 { color: var(--e1-tinta); }
+.retangulo .estagio-texto.e2 { color: var(--e2-tinta); }
+.retangulo .estagio-texto.e3 { color: var(--e3-tinta); }
+.retangulo .estagio-texto.e4 { color: var(--e4-tinta); }
+@container (max-width: 580px) {
+  .retangulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .selo { display: inline-block; font-size: 12.5px; font-weight: 650; padding: 3px 10px; border-radius: 999px; border: 1px solid; line-height: 1.35; }
 .selo.e1 { background: var(--e1-bg); color: var(--e1-tinta); border-color: var(--e1-linha); }
 .selo.e2 { background: var(--e2-bg); color: var(--e2-tinta); border-color: var(--e2-linha); }
 .selo.e3 { background: var(--e3-bg); color: var(--e3-tinta); border-color: var(--e3-linha); }
 .selo.e4 { background: var(--e4-bg); color: var(--e4-tinta); border-color: var(--e4-linha); }
-.confianca { align-self: end; min-height: 44px; color: var(--suave); font-size: 12px; margin: 8px 0 0; padding-top: 6px; line-height: 1.4; }
-.confianca.cheia { border-top: 1px solid var(--linha); }
-.alvo { margin: 6px 0 0; padding: 5px 10px 6px; border-radius: 9px; background: var(--alvo-bg); border: 1px solid var(--alvo-linha); }
-.alvo-rotulo { display: block; color: var(--alvo-tinta2); font-size: 11.5px; }
-.alvo-data { display: block; color: var(--alvo-tinta); font-size: 15px; font-weight: 700; line-height: 1.25; }
-.textos { margin: 10px 0 0; }
-.modelo-rotulo { display: block; color: var(--tinta2); font-size: 12.5px; font-weight: 650; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; }
-.modelo-bloco .chips { margin: 0 0 6px; }
-.modelo-descricoes { display: grid; }
-.modelo-descricao { grid-area: 1 / 1; margin: 0; color: var(--suave); font-size: 13px; line-height: 1.4; }
-.modelo-descricao.inativa { visibility: hidden; }
-.aviso-entrada { color: var(--tinta2); font-size: 13.5px; margin: 0; padding: 8px 14px;
-  background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; }
-.aviso-entrada.invisivel { visibility: hidden; }
-.marco-dados { display: flex; flex-direction: column; background: var(--marco-bg); border: 1px solid var(--marco-linha);
-  border-radius: 11px; padding: 8px 16px; }
-.marco-rotulo { color: var(--marco-tinta); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-.marco-data { color: var(--marco-tinta); font-size: 21px; font-weight: 750; line-height: 1.2; }
-.marco-nota { color: var(--tinta2); font-size: 12px; line-height: 1.35; }
 
 /* ---------- Gráficos & Chips ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
@@ -1275,28 +1270,22 @@ main.portal-main {
           <button type="button" class="sub-aba" role="tab" id="sub-aba-como-funciona" aria-selected="false" data-sub="como-funciona">Metodologia &amp; Avaliação</button>
         </div>
 
-        <!-- Sub-aba 2.1: Gerar Previsão & Patamares -->
+        <!-- Sub-aba 2.1: Previsão & Patamares -->
         <div class="painel-sub" id="painel-gerar-previsao">
-          <section class="cartao-grande controles" aria-label="Controles da previsão">
-            <button type="button" class="botao-principal" id="gerar">Recalcular previsão</button>
-            <div class="marco-dados" id="marco-dados">
-              <span class="marco-rotulo">Últimos dados válidos</span>
-              <span class="marco-data" id="marco-data">—</span>
-              <span class="marco-nota">As previsões contam a partir desta data.</span>
-              <span class="marco-nota" id="marco-sinan">—</span>
+          <div class="barra-previsao-min" aria-label="Base de dados e modelo ativo">
+            <div class="barra-prev-meta">
+              <span>Últimos dados: <strong id="marco-data">—</strong></span>
+              <span class="barra-prev-sep" aria-hidden="true">·</span>
+              <span id="marco-sinan">—</span>
             </div>
-            <div class="modelo-bloco">
-              <span class="modelo-rotulo" id="rotulo-modelo">Modelo ativo</span>
-              <div class="chips" id="modelos" role="group" aria-labelledby="rotulo-modelo"></div>
-              <div class="modelo-descricoes" id="modelo-descricoes"></div>
-            </div>
-          </section>
+            <label class="barra-prev-modelo" for="select-modelo">
+              <span>Modelo</span>
+              <select class="select-modelo" id="select-modelo"></select>
+            </label>
+          </div>
 
           <section class="previsao-cartao" aria-label="Previsão por prazo">
             <div class="retangulos" id="retangulos" aria-live="polite"></div>
-            <div class="textos" aria-live="polite">
-              <p class="aviso-entrada invisivel" id="aviso-entrada"></p>
-            </div>
           </section>
 
           <section class="cartao-grande patamares-cartao" id="patamares" aria-labelledby="titulo-patamares">
@@ -2568,8 +2557,10 @@ main.portal-main {
     linha.appendChild(elemento('span', 'selo ' + (CLASSE_DO_ESTAGIO[situacao.estagio] || 'e1'), situacao.estagio));
     linha.appendChild(elemento('span', 'situacao-detalhe', 'última semana com dado (' + dataBrasileira(situacao.semana) + '): ' + textoDeCasos(situacao.casos)));
 
-    document.getElementById('marco-data').textContent = dataPorExtenso(somarDias(lerData(previsao.origem), 6));
-    document.getElementById('marco-sinan').textContent = 'Casos do Sinan conhecidos até ' + dataPorExtenso(lerData(previsao.dados_ate.casos_extracao)) + '.';
+    document.getElementById('marco-data').textContent = dataCompleta(somarDias(lerData(previsao.origem), 6));
+    var sinanTxt = 'Sinan até ' + dataCompleta(lerData(previsao.dados_ate.casos_extracao));
+    if (contexto) { sinanTxt += ' (' + formatoInteiro.format(contexto.confirmadas) + ' confirmados em 2026)'; }
+    document.getElementById('marco-sinan').textContent = sinanTxt;
 
     // Chips período das 6 séries
     var chipsPeriodo = [], recChips = document.getElementById('chips');
@@ -2649,46 +2640,49 @@ main.portal-main {
     document.getElementById('num-casos-2026').textContent = contexto ? formatoInteiro.format(contexto.confirmadas) : '—';
   })();
 
-  /* Retângulos da previsão + seletor de modelo */
+  function semanaCurta(textoDoDomingo, anoRef) {
+    var dom = lerData(textoDoDomingo), sab = somarDias(dom, 6);
+    var sufixoAno = sab.getFullYear() !== anoRef ? '/' + String(sab.getFullYear()).slice(2) : '';
+    if (dom.getMonth() === sab.getMonth()) {
+      return dom.getDate() + '–' + sab.getDate() + ' ' + MESES[sab.getMonth()] + sufixoAno;
+    }
+    return dom.getDate() + ' ' + MESES[dom.getMonth()] + '–' + sab.getDate() + ' ' + MESES[sab.getMonth()] + sufixoAno;
+  }
+
+  /* 4 cards minimalistas de previsão + seletor compacto de modelo */
   var retangulos = [];
   (function () {
     var rec = document.getElementById('retangulos');
     var anoDados = somarDias(lerData(previsao.origem), 6).getFullYear();
     previsao.horizontes.forEach(function (item) {
       var raiz = elemento('div', 'retangulo');
-      raiz.appendChild(elemento('p', 'prazo', item.rotulo + ' depois'));
-      var alvo = elemento('div', 'alvo');
-      alvo.appendChild(elemento('span', 'alvo-rotulo', 'semana prevista'));
-      alvo.appendChild(elemento('span', 'alvo-data', semanaPorExtenso(item.semana_alvo, anoDados)));
-      raiz.appendChild(alvo);
-      var num = elemento('p', 'numero vazio', '—'), uni = elemento('p', 'unidade');
-      var ls = elemento('div', 'linha-selo'), selo = elemento('span', 'selo oculto'); ls.appendChild(selo);
-      var conf = elemento('div', 'confianca');
-      raiz.appendChild(num); raiz.appendChild(uni); raiz.appendChild(ls); raiz.appendChild(conf);
+      raiz.appendChild(elemento('p', 'prazo', item.rotulo));
+      raiz.appendChild(elemento('p', 'alvo-curto', semanaCurta(item.semana_alvo, anoDados)));
+      var linhaVal = elemento('div', 'linha-valor');
+      var num = elemento('p', 'numero', '—');
+      var uni = elemento('span', 'unidade', 'casos');
+      linhaVal.appendChild(num); linhaVal.appendChild(uni);
+      var estagioEl = elemento('p', 'estagio-texto', '—');
+      raiz.appendChild(linhaVal); raiz.appendChild(estagioEl);
       rec.appendChild(raiz);
-      retangulos.push({ item: item, raiz: raiz, numero: num, unidade: uni, selo: selo, confianca: conf });
+      retangulos.push({ item: item, raiz: raiz, numero: num, unidade: uni, estagio: estagioEl });
     });
   })();
 
   function preencherRetangulo(r) {
     var d = r.item.por_modelo[modeloAtual], casos = casosExibidos(d.previsto);
-    r.numero.className = 'numero'; r.numero.textContent = formatoInteiro.format(casos);
-    r.unidade.textContent = casos === 1 ? 'caso confirmado' : 'casos confirmados';
-    r.selo.className = 'selo ' + (CLASSE_DO_ESTAGIO[d.estagio] || 'e1'); r.selo.textContent = d.estagio;
-    r.confianca.className = 'confianca cheia'; r.confianca.textContent = '';
-    r.confianca.appendChild(elemento('div', '', 'Erro médio: ' + formatoInteiro.format(Math.round(d.mae_avaliacao)) + ' casos/sem.'));
-    r.confianca.appendChild(elemento('div', '', 'Alertas: ' + d.reconhecidas_avaliacao + ' de ' + d.semanas_alerta_avaliacao));
+    var cls = CLASSE_DO_ESTAGIO[d.estagio] || 'e1';
+    r.raiz.className = 'retangulo st-' + cls;
+    r.numero.textContent = formatoInteiro.format(casos);
+    r.unidade.textContent = casos === 1 ? 'caso' : 'casos';
+    r.estagio.className = 'estagio-texto ' + cls;
+    r.estagio.textContent = d.estagio;
+    r.raiz.title = 'Avaliação 2024–2026 · Erro médio: ' + formatoInteiro.format(Math.round(d.mae_avaliacao)) +
+      ' casos/sem · Alertas: ' + d.reconhecidas_avaliacao + ' de ' + d.semanas_alerta_avaliacao;
   }
 
   function gerarPrevisao() {
     retangulos.forEach(preencherRetangulo);
-    var aviso = document.getElementById('aviso-entrada');
-    if (contexto) {
-      aviso.textContent = 'Nota de transparência: em 2026, apenas ' + formatoInteiro.format(contexto.confirmadas) +
-        ' casos constam como confirmados no Sinan até o corte atual (de ' + formatoInteiro.format(contexto.fichas) +
-        ' fichas notificadas); por isso a previsão parte de patamar baixo — reforçando a complementaridade com os Módulos de Notificações.';
-      aviso.classList.remove('invisivel');
-    }
     previsaoGerada = true;
     mostrarPrevisaoFutura = true;
     if (botaoTogglePrevisao) { botaoTogglePrevisao.setAttribute('aria-pressed', 'true'); }
@@ -2696,28 +2690,21 @@ main.portal-main {
   }
 
   (function montarSeletorDeModelo() {
-    var rChips = document.getElementById('modelos'), rDesc = document.getElementById('modelo-descricoes');
-    var botoes = [], descricoes = [];
-    function escolher(chave) {
-      modeloAtual = chave;
-      previsao.modelos.forEach(function (m, i) {
-        var esc = m.chave === chave;
-        botoes[i].setAttribute('aria-pressed', esc ? 'true' : 'false');
-        descricoes[i].className = 'modelo-descricao' + (esc ? '' : ' inativa');
-      });
+    var sel = document.getElementById('select-modelo');
+    previsao.modelos.forEach(function (m) {
+      var opt = document.createElement('option');
+      opt.value = m.chave;
+      opt.textContent = m.nome;
+      sel.appendChild(opt);
+    });
+    sel.value = modeloAtual;
+    sel.addEventListener('change', function () {
+      modeloAtual = sel.value;
       if (previsaoGerada) { retangulos.forEach(preencherRetangulo); }
       desenharPatamares();
-    }
-    previsao.modelos.forEach(function (m) {
-      var b = elemento('button', 'chip', m.nome); b.type = 'button';
-      b.addEventListener('click', function () { escolher(m.chave); });
-      botoes.push(b); rChips.appendChild(b);
-      var d = elemento('p', 'modelo-descricao', m.descricao); descricoes.push(d); rDesc.appendChild(d);
     });
-    escolher(modeloAtual);
   })();
 
-  document.getElementById('gerar').addEventListener('click', gerarPrevisao);
   document.getElementById('ver-previsao').addEventListener('click', verAPrevisao);
   document.getElementById('restaurar-zoom').addEventListener('click', restaurarVista);
 
