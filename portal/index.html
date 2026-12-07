@@ -628,6 +628,80 @@ main.portal-main {
 .sl-sem-casos { fill: var(--suave); fill-opacity: .11; }
 .sl-sem-casos-txt { fill: var(--suave); font-size: 11.5px; font-family: inherit; }
 
+/* ---------- Bloco Vinícius na Apresentação (divisor, fluxo e árvore 4 ramos) ---------- */
+.divisor-trabalho {
+  margin: 26px 0 12px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-left: 5px solid var(--botao);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  box-shadow: var(--shadow);
+}
+.divisor-trabalho h2 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -0.01em; color: var(--tinta); }
+.divisor-trabalho p { margin: 2px 0 0; font-size: 13.5px; color: var(--suave); }
+
+.caminho-simples {
+  display: flex; align-items: center; gap: 12px; margin-top: 6px;
+}
+.caminho-card {
+  flex: 1 1 0; min-width: 0;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--botao);
+  border-radius: 11px;
+  padding: 15px 18px;
+  box-shadow: var(--shadow);
+}
+.caminho-card strong { display: block; font-size: 15.5px; font-weight: 700; color: var(--tinta); margin-bottom: 3px; }
+.caminho-card span { display: block; font-size: 13.5px; color: var(--tinta2); line-height: 1.4; }
+.caminho-seta { flex: none; color: var(--botao); font-size: 20px; font-weight: 700; user-select: none; }
+
+.arvore-previsao {
+  display: grid;
+  grid-template-columns: minmax(190px, 240px) 78px minmax(0, 1fr);
+  align-items: center;
+  margin-top: 8px;
+}
+.arvore-raiz {
+  background: linear-gradient(155deg, #0f2f5f 0%, #1a56a0 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(26, 86, 160, .2);
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  min-height: 185px;
+}
+.arvore-raiz strong { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
+.arvore-raiz span { font-size: 13px; color: #cfe2fa; line-height: 1.4; }
+.arvore-conectores { width: 78px; height: 296px; display: block; }
+.arvore-ramos { display: flex; flex-direction: column; gap: 12px; }
+.ramo-card {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--botao);
+  border-radius: 11px;
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
+}
+.ramo-card.destaque-curto { border-left-color: var(--turquesa-vivo); background: var(--turquesa-bg); border-color: var(--turquesa-linha); border-left-width: 4px; }
+.ramo-esq strong { font-size: 15.5px; font-weight: 750; color: var(--tinta); }
+.ramo-esq span { display: block; font-size: 12.5px; color: var(--tinta2); }
+.ramo-dir { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ramo-pill {
+  padding: 3px 10px; border-radius: 999px; background: var(--painel);
+  border: 1px solid var(--linha-forte); color: var(--tinta); font-weight: 600;
+}
+@media (max-width: 820px) {
+  .caminho-simples { flex-direction: column; align-items: stretch; }
+  .caminho-seta { text-align: center; transform: rotate(90deg); }
+  .arvore-previsao { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .arvore-conectores { display: none; }
+  .arvore-raiz { min-height: auto; padding: 18px; }
+}
+
 /* ===================== MÓDULO SILMARA & VIGIAR ===================== */
 .duas-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .banner-poa {
@@ -1033,7 +1107,15 @@ main.portal-main {
           </div>
         </section>
 
-        <section class="cartao-grande espaco-topo">
+        <div class="divisor-trabalho">
+          <div>
+            <h2>Vinícius Guerra — Previsão de casos confirmados</h2>
+            <p>Dados históricos integrados, fluxo de modelagem e horizontes de previsão para Porto Alegre.</p>
+          </div>
+          <span class="tag">Módulo 1 · MI-Aedes + Clima + SINAN</span>
+        </div>
+
+        <section class="cartao-grande" style="margin-top:0;">
           <div class="series-lado-cabeca">
             <div>
               <h2 style="margin:0 0 2px">As séries de Porto Alegre lado a lado (2012–2026)</h2>
@@ -1042,6 +1124,94 @@ main.portal-main {
             <span class="selo-sms-destaque"><span class="selo-sms-dot"></span> Destaque: Vetor MI-Aedes cedido pela SMS-POA (2012–2025)</span>
           </div>
           <div class="series-lado-wrap" id="chart-series-lado"></div>
+        </section>
+
+        <section class="cartao-grande espaco-topo">
+          <h2>Do dado à previsão</h2>
+          <div class="caminho-simples" role="list" aria-label="Fluxo simplificado: Dados, Modelagem e Previsão">
+            <div class="caminho-card" role="listitem">
+              <strong>1. Dados</strong>
+              <span>Mosquitos (MI-Aedes), casos confirmados (SINAN) e clima semanal.</span>
+            </div>
+            <span class="caminho-seta" aria-hidden="true">→</span>
+            <div class="caminho-card" role="listitem">
+              <strong>2. Modelagem</strong>
+              <span>Aprendizado de máquina treinado só com o passado (sem vazamento).</span>
+            </div>
+            <span class="caminho-seta" aria-hidden="true">→</span>
+            <div class="caminho-card" role="listitem">
+              <strong>3. Previsão</strong>
+              <span>Casos esperados e faixa do Plano Municipal de Contingência 2026.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="cartao-grande espaco-topo">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+            <div>
+              <h2 style="margin:0 0 2px">Horizontes de previsão</h2>
+              <p class="subtexto" style="margin:0">Um modelo independente para cada prazo à frente (avaliação 2024–2026).</p>
+            </div>
+            <button type="button" class="botao-secundario" data-ir="previsao-casos">Abrir painel interativo →</button>
+          </div>
+          <div class="arvore-previsao">
+            <div class="arvore-raiz">
+              <strong>Previsão</strong>
+              <span>Casos confirmados em Porto Alegre · 4 horizontes simultâneos</span>
+            </div>
+            <svg class="arvore-conectores" viewBox="0 0 78 296" fill="none" aria-hidden="true">
+              <path d="M0 148 C38 148, 36 34, 78 34" stroke="var(--turquesa-vivo)" stroke-width="2.4"/>
+              <path d="M0 148 C38 148, 38 110, 78 110" stroke="var(--botao)" stroke-width="2.2"/>
+              <path d="M0 148 C38 148, 38 186, 78 186" stroke="var(--botao)" stroke-width="2.2"/>
+              <path d="M0 148 C38 148, 36 262, 78 262" stroke="var(--botao)" stroke-width="2.2"/>
+              <circle cx="75" cy="34" r="3.5" fill="var(--turquesa-vivo)"/>
+              <circle cx="75" cy="110" r="3.5" fill="var(--botao)"/>
+              <circle cx="75" cy="186" r="3.5" fill="var(--botao)"/>
+              <circle cx="75" cy="262" r="3.5" fill="var(--botao)"/>
+            </svg>
+            <div class="arvore-ramos">
+              <div class="ramo-card destaque-curto">
+                <div class="ramo-esq">
+                  <strong>1 semana</strong>
+                  <span>Maior ganho: erro cai pela metade vs. repetir ano anterior</span>
+                </div>
+                <div class="ramo-dir">
+                  <span class="ramo-pill">Erro: 102 casos/sem</span>
+                  <span class="ramo-pill">Alertas: 23 / 24</span>
+                </div>
+              </div>
+              <div class="ramo-card">
+                <div class="ramo-esq">
+                  <strong>1 mês</strong>
+                  <span>4 semanas à frente · alta detecção de semanas de Alerta</span>
+                </div>
+                <div class="ramo-dir">
+                  <span class="ramo-pill">Erro: 206 casos/sem</span>
+                  <span class="ramo-pill">Alertas: 26 / 27</span>
+                </div>
+              </div>
+              <div class="ramo-card">
+                <div class="ramo-esq">
+                  <strong>2 meses</strong>
+                  <span>8 semanas à frente · antecedência para mobilização de campo</span>
+                </div>
+                <div class="ramo-dir">
+                  <span class="ramo-pill">Erro: 234 casos/sem</span>
+                  <span class="ramo-pill">Alertas: 23 / 28</span>
+                </div>
+              </div>
+              <div class="ramo-card">
+                <div class="ramo-esq">
+                  <strong>3 meses</strong>
+                  <span>12 semanas à frente · leitura exploratória de médio prazo</span>
+                </div>
+                <div class="ramo-dir">
+                  <span class="ramo-pill">Erro: 260 casos/sem</span>
+                  <span class="ramo-pill">Alertas: 12 / 28</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <div class="barra-proximo">
