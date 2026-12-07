@@ -453,13 +453,9 @@ main.portal-main {
 .barra-prev-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 13.5px; color: var(--tinta2); }
 .barra-prev-meta strong { color: var(--tinta); font-weight: 700; }
 .barra-prev-sep { color: var(--linha-forte); }
-.barra-prev-modelo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); font-weight: 600; }
-.select-modelo {
-  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--tinta);
-  background: var(--cartao); border: 1px solid var(--linha-forte); border-radius: 8px;
-  padding: 5px 10px; cursor: pointer;
-}
-.select-modelo:focus { outline: 2px solid var(--botao); border-color: var(--botao); }
+.barra-prev-modelo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--suave); font-weight: 600; }
+.chips-modelos { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.chips-modelos .chip { font-size: 12.5px; padding: 4px 11px; }
 
 .patamares-cartao { display: flex; flex-direction: column; margin-top: 12px; padding: 18px 22px 16px; }
 .cabeca-patamares { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin: 0 0 8px; }
@@ -476,7 +472,7 @@ main.portal-main {
 .retangulo.st-e2 { border-left-color: var(--e2-cor); }
 .retangulo.st-e3 { border-left-color: var(--e3-cor); }
 .retangulo.st-e4 { border-left-color: var(--e4-cor); }
-.retangulo .prazo { font-weight: 700; margin: 0; font-size: 15px; color: var(--tinta); line-height: 1.25; }
+.retangulo .prazo { font-weight: 750; margin: 0; font-size: 19px; letter-spacing: -0.01em; color: var(--tinta); line-height: 1.2; }
 .retangulo .alvo-curto { font-size: 13px; color: var(--suave); margin: 0; line-height: 1.3; }
 .retangulo .linha-valor { display: flex; align-items: baseline; gap: 7px; margin: 8px 0 4px; }
 .retangulo .numero { font-size: 32px; font-weight: 750; line-height: 1; margin: 0; padding: 0; font-variant-numeric: tabular-nums; color: var(--tinta); }
@@ -1272,16 +1268,16 @@ main.portal-main {
 
         <!-- Sub-aba 2.1: Previsão & Patamares -->
         <div class="painel-sub" id="painel-gerar-previsao">
-          <div class="barra-previsao-min" aria-label="Base de dados e modelo ativo">
+          <div class="barra-previsao-min" aria-label="Base de dados e modelos">
             <div class="barra-prev-meta">
               <span>Últimos dados: <strong id="marco-data">—</strong></span>
               <span class="barra-prev-sep" aria-hidden="true">·</span>
               <span id="marco-sinan">—</span>
             </div>
-            <label class="barra-prev-modelo" for="select-modelo">
-              <span>Modelo</span>
-              <select class="select-modelo" id="select-modelo"></select>
-            </label>
+            <div class="barra-prev-modelo" role="group" aria-label="Selecionar modelo">
+              <span>Modelo:</span>
+              <div class="chips chips-modelos" id="chips-modelos"></div>
+            </div>
           </div>
 
           <section class="previsao-cartao" aria-label="Previsão por prazo">
@@ -1291,7 +1287,6 @@ main.portal-main {
           <section class="cartao-grande patamares-cartao" id="patamares" aria-labelledby="titulo-patamares">
             <div class="cabeca-patamares">
               <h2 id="titulo-patamares">Patamares do Plano Municipal de Contingência 2026</h2>
-              <p class="situacao" id="situacao"></p>
               <div class="botoes-zoom">
                 <button type="button" class="botao-zoom" id="ver-previsao">Ver a previsão</button>
                 <button type="button" class="botao-zoom" id="restaurar-zoom" disabled>Restaurar</button>
@@ -1300,17 +1295,11 @@ main.portal-main {
             <div class="barra-patamares">
               <div class="chips chips-patamares" id="chips-patamares" role="group" aria-label="Curvas do gráfico"></div>
               <div class="grupo-retrospectiva" role="group" aria-labelledby="rotulo-retrospectiva">
-                <span class="rotulo-retrospectiva" id="rotulo-retrospectiva">Retrospectiva histórica (walk-forward):</span>
+                <span class="rotulo-retrospectiva" id="rotulo-retrospectiva">Acoplamento do modelo:</span>
                 <div class="chips chips-retrospectiva" id="chips-retrospectiva"></div>
               </div>
             </div>
             <div class="area area-patamares" id="area-patamares"></div>
-            <p class="legenda-patamares">
-              <strong>Linha sólida:</strong> casos confirmados (2018–2026) · <strong>Tracejada azul:</strong> previsão contínua até jan/2027 · <strong>Tracejada laranja:</strong> retrospectiva (quando ligada) · Arraste para aproximar.
-            </p>
-            <p class="nota-patamares">
-              Cortes fixos do Plano Municipal 2026 (10, 30 e 50 casos/100 mil hab./sem).
-            </p>
           </section>
         </div>
 
@@ -2000,7 +1989,7 @@ main.portal-main {
     }
     return menor;
   }
-  function desenharEixoDeMeses(svg, x0, x1, esquerda, direita, base, comAno) {
+  function desenharEixoDeMeses(svg, x0, x1, esquerda, direita, base, comAno, destaquePrevisao) {
     var total = x1 - x0;
     function posicao(ms) { return esquerda + (ms - x0) / total * (direita - esquerda); }
     var ano = new Date(x0).getUTCFullYear();
@@ -2016,16 +2005,23 @@ main.portal-main {
     }
     var larguraDoMes = (direita - esquerda) * (30.4 * UM_DIA) / total;
     var passo = larguraDoMes < 26 ? 2 : 1;
+    var MESES_CAP = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     for (var i = 0; i < inicios.length; i += 1) {
       var x = posicao(inicios[i].ms);
-      svgEl('line', { x1: x, x2: x, y1: base, y2: base + 4, 'class': 'g-marca' }, svg);
+      svgEl('line', { x1: x, x2: x, y1: base, y2: base + (destaquePrevisao ? 6 : 4), 'class': 'g-marca' }, svg);
       if (i % passo === 0) {
         var fim = i + 1 < inicios.length ? inicios[i + 1].ms : x1 + UM_DIA;
         var centro = posicao((inicios[i].ms + Math.min(fim, x1 + UM_DIA)) / 2);
-        svgEl('text', { x: centro, y: base + 17, 'text-anchor': 'middle', 'class': 'g-texto' }, svg).textContent = MESES[inicios[i].mes];
+        var txtMes = destaquePrevisao ? (MESES_CAP[inicios[i].mes] + '/' + String(inicios[i].ano).slice(2)) : MESES[inicios[i].mes];
+        var estiloMes = destaquePrevisao ? 'font-size:13.5px;font-weight:750;fill:var(--tinta)' : '';
+        svgEl('text', { x: centro, y: base + (destaquePrevisao ? 20 : 17), 'text-anchor': 'middle', 'class': 'g-texto', style: estiloMes }, svg).textContent = txtMes;
       }
-      if (comAno && inicios[i].mes === 0) {
+      if (comAno && !destaquePrevisao && inicios[i].mes === 0) {
         svgEl('text', { x: x + 2, y: base + 31, 'text-anchor': 'start', 'class': 'g-texto', style: 'font-weight:600' }, svg).textContent = String(inicios[i].ano);
+      }
+      if (destaquePrevisao && inicios[i].mes === 0) {
+        svgEl('line', { x1: x, x2: x, y1: base, y2: base + 12, style: 'stroke:var(--serie-casos);stroke-width:2' }, svg);
+        svgEl('text', { x: x + 4, y: base + 36, 'text-anchor': 'start', 'class': 'g-texto', style: 'font-size:13px;font-weight:800;fill:var(--serie-casos)' }, svg).textContent = 'ANO ' + String(inicios[i].ano);
       }
     }
   }
@@ -2309,19 +2305,19 @@ main.portal-main {
   function desenharEixoDoPatamar(svg, x0, x1, esquerda, direita, base, largura) {
     var dias = (x1 - x0) / UM_DIA;
     if (dias > 540) { desenharEixoDeAnos(svg, x0, x1, esquerda, direita, base, largura); return; }
-    if (dias > 110) { desenharEixoDeMeses(svg, x0, x1, esquerda, direita, base, true); return; }
+    if (dias > 110) { desenharEixoDeMeses(svg, x0, x1, esquerda, direita, base, true, dias < 210); return; }
     var pxDia = (direita - esquerda) / dias, passos = [1, 2, 7, 14, 28], passo = 28;
     for (var i = 0; i < passos.length; i += 1) { if (passos[i] * pxDia >= 56) { passo = passos[i]; break; } }
     var ancora = passo >= 7 ? PRIMEIRO_MS_SERIE : Math.floor(x0 / UM_DIA) * UM_DIA;
     var k = Math.ceil((x0 - ancora) / (passo * UM_DIA) - 1e-9);
     for (var ms = ancora + k * passo * UM_DIA; ms <= x1 + 1; ms += passo * UM_DIA) {
       var x = esquerda + (ms - x0) / (x1 - x0) * (direita - esquerda), data = new Date(ms);
-      svgEl('line', { x1: x, x2: x, y1: base, y2: base + 4, 'class': 'g-marca' }, svg);
-      var anc = x < esquerda + 20 ? 'start' : (x > direita - 20 ? 'end' : 'middle');
-      svgEl('text', { x: x, y: base + 17, 'text-anchor': anc, 'class': 'g-texto' }, svg)
+      svgEl('line', { x1: x, x2: x, y1: base, y2: base + 5, 'class': 'g-marca' }, svg);
+      var anc = x < esquerda + 24 ? 'start' : (x > direita - 24 ? 'end' : 'middle');
+      svgEl('text', { x: x, y: base + 19, 'text-anchor': anc, 'class': 'g-texto', style: 'font-size:12.5px;font-weight:700;fill:var(--tinta)' }, svg)
         .textContent = doisDigitos(data.getUTCDate()) + '/' + doisDigitos(data.getUTCMonth() + 1);
       if (data.getUTCMonth() === 0 && data.getUTCDate() <= passo) {
-        svgEl('text', { x: x, y: base + 31, 'text-anchor': anc, 'class': 'g-texto', style: 'font-weight:600' }, svg)
+        svgEl('text', { x: x, y: base + 34, 'text-anchor': anc, 'class': 'g-texto', style: 'font-size:12.5px;font-weight:800;fill:var(--serie-casos)' }, svg)
           .textContent = String(data.getUTCFullYear());
       }
     }
@@ -2333,7 +2329,7 @@ main.portal-main {
     if (!previsaoGerada) { gerarPrevisao(); }
     mostrarPrevisaoFutura = true;
     if (botaoTogglePrevisao) { botaoTogglePrevisao.setAttribute('aria-pressed', 'true'); }
-    var x0 = Date.UTC(2026, 8, 20), x1 = X_COMPLETO.x1;
+    var x0 = Date.UTC(2026, 8, 1), x1 = X_COMPLETO.x1;
     var ptsPrev = pontosDaPrevisao();
     var mp = maiorValorNoIntervalo([ptsPrev], x0, x1);
     vista = { x0: x0, x1: x1, y0: 0, y1: Math.max(5, Math.ceil(mp * 1.25)) };
@@ -2397,12 +2393,31 @@ main.portal-main {
     svgEl('line', { x1: esquerda, x2: direita, y1: base, y2: base, 'class': 'g-base' }, svg);
     desenharEixoDoPatamar(svg, x0, x1, esquerda, direita, base, largura);
 
-    // Linha vertical de últimos dados
+    // Linha vertical de últimos dados + setas Passado ← | → Futuro (previsão)
     var msUlt = dataEmMs(previsao.origem) + 6 * UM_DIA;
     if (msUlt >= x0 && msUlt <= x1) {
       var xUlt = posX(msUlt);
-      svgEl('line', { x1: xUlt, x2: xUlt, y1: topo, y2: base, 'class': 'g-hoje' }, svg);
-      svgEl('text', { x: xUlt - 6, y: topo + 11, 'text-anchor': 'end', 'class': 'g-hoje-texto' }, svg).textContent = 'últimos dados';
+      var espacoDir = direita - xUlt;
+      var espacoEsq = xUlt - esquerda;
+      // Leve destaque de área na zona de futuro quando em zoom / janela focada
+      if (espacoDir > 50) {
+        svgEl('rect', { x: xUlt, y: topo, width: espacoDir, height: base - topo, style: 'fill:var(--serie-casos);fill-opacity:.07;pointer-events:none' }, svg);
+      }
+      svgEl('line', { x1: xUlt, x2: xUlt, y1: topo, y2: base, style: 'stroke:var(--tinta);stroke-width:1.6;stroke-dasharray:4 4;opacity:.75' }, svg);
+      svgEl('text', { x: xUlt - 6, y: topo + 12, 'text-anchor': 'end', 'class': 'g-hoje-texto' }, svg).textContent = 'últimos dados';
+
+      if (espacoDir >= 95 && espacoEsq >= 85) {
+        var ySeta = topo + 30;
+        // Seta vermelha/grafite para a esquerda: ← Passado
+        svgEl('line', { x1: xUlt - 4, x2: xUlt - 58, y1: ySeta, y2: ySeta, style: 'stroke:#c0392b;stroke-width:2.2' }, svg);
+        svgEl('path', { d: 'M' + (xUlt - 52) + ' ' + (ySeta - 4.5) + ' L' + (xUlt - 60) + ' ' + ySeta + ' L' + (xUlt - 52) + ' ' + (ySeta + 4.5), style: 'fill:none;stroke:#c0392b;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round' }, svg);
+        svgEl('text', { x: xUlt - 66, y: ySeta + 4, 'text-anchor': 'end', style: 'fill:#b3261e;font-size:12.5px;font-weight:750;font-family:inherit' }, svg).textContent = 'Passado';
+
+        // Seta azul para a direita: Futuro →
+        svgEl('line', { x1: xUlt + 4, x2: xUlt + 58, y1: ySeta, y2: ySeta, style: 'stroke:var(--serie-casos);stroke-width:2.2' }, svg);
+        svgEl('path', { d: 'M' + (xUlt + 52) + ' ' + (ySeta - 4.5) + ' L' + (xUlt + 60) + ' ' + ySeta + ' L' + (xUlt + 52) + ' ' + (ySeta + 4.5), style: 'fill:none;stroke:var(--serie-casos);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round' }, svg);
+        svgEl('text', { x: xUlt + 66, y: ySeta + 4, 'text-anchor': 'start', style: 'fill:var(--serie-casos);font-size:12.5px;font-weight:750;font-family:inherit' }, svg).textContent = 'Futuro (Previsão)';
+      }
     }
 
     // Curvas contínuas
@@ -2552,11 +2567,6 @@ main.portal-main {
 
   /* Montagem inicial do Módulo 1 */
   (function () {
-    var linha = document.getElementById('situacao');
-    linha.appendChild(document.createTextNode('Situação atual:'));
-    linha.appendChild(elemento('span', 'selo ' + (CLASSE_DO_ESTAGIO[situacao.estagio] || 'e1'), situacao.estagio));
-    linha.appendChild(elemento('span', 'situacao-detalhe', 'última semana com dado (' + dataBrasileira(situacao.semana) + '): ' + textoDeCasos(situacao.casos)));
-
     document.getElementById('marco-data').textContent = dataCompleta(somarDias(lerData(previsao.origem), 6));
     var sinanTxt = 'Sinan até ' + dataCompleta(lerData(previsao.dados_ate.casos_extracao));
     if (contexto) { sinanTxt += ' (' + formatoInteiro.format(contexto.confirmadas) + ' confirmados em 2026)'; }
@@ -2689,20 +2699,39 @@ main.portal-main {
     desenharPatamares();
   }
 
+  var NOMES_MODELOS_CURTOS = {
+    composto: 'Oficial',
+    regua_sazonal: 'Naive',
+    folha5: 'Modelo 2',
+    folha20: 'Modelo 3',
+    persistencia: 'Naive (semana)'
+  };
+  var ORDEM_MODELOS = ['composto', 'regua_sazonal', 'folha5', 'folha20', 'persistencia'];
+
   (function montarSeletorDeModelo() {
-    var sel = document.getElementById('select-modelo');
-    previsao.modelos.forEach(function (m) {
-      var opt = document.createElement('option');
-      opt.value = m.chave;
-      opt.textContent = m.nome;
-      sel.appendChild(opt);
-    });
-    sel.value = modeloAtual;
-    sel.addEventListener('change', function () {
-      modeloAtual = sel.value;
+    var rec = document.getElementById('chips-modelos');
+    var mapa = {};
+    previsao.modelos.forEach(function (m) { mapa[m.chave] = m; });
+    var botoes = [];
+    function escolher(chave) {
+      modeloAtual = chave;
+      botoes.forEach(function (item) {
+        item.b.setAttribute('aria-pressed', item.c === chave ? 'true' : 'false');
+      });
       if (previsaoGerada) { retangulos.forEach(preencherRetangulo); }
       desenharPatamares();
+    }
+    ORDEM_MODELOS.forEach(function (chave) {
+      var m = mapa[chave];
+      if (!m) { return; }
+      var b = elemento('button', 'chip', NOMES_MODELOS_CURTOS[chave] || m.nome);
+      b.type = 'button';
+      b.title = m.nome + ' — ' + m.descricao;
+      b.addEventListener('click', function () { escolher(chave); });
+      rec.appendChild(b);
+      botoes.push({ c: chave, b: b });
     });
+    escolher(modeloAtual);
   })();
 
   document.getElementById('ver-previsao').addEventListener('click', verAPrevisao);
