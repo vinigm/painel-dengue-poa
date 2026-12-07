@@ -2401,17 +2401,21 @@ main.portal-main {
       svgEl('line', { x1: xUlt, x2: xUlt, y1: topo, y2: base, style: 'stroke:var(--tinta);stroke-width:1.6;stroke-dasharray:4 4;opacity:.75' }, svg);
       svgEl('text', { x: xUlt - 6, y: topo + 12, 'text-anchor': 'end', 'class': 'g-hoje-texto' }, svg).textContent = 'últimos dados';
 
-      if (espacoDir >= 95 && espacoEsq >= 85) {
-        var ySeta = topo + 30;
-        // Seta vermelha/grafite para a esquerda: ← Passado
-        svgEl('line', { x1: xUlt - 4, x2: xUlt - 58, y1: ySeta, y2: ySeta, style: 'stroke:#c0392b;stroke-width:2.2' }, svg);
-        svgEl('path', { d: 'M' + (xUlt - 52) + ' ' + (ySeta - 4.5) + ' L' + (xUlt - 60) + ' ' + ySeta + ' L' + (xUlt - 52) + ' ' + (ySeta + 4.5), style: 'fill:none;stroke:#c0392b;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round' }, svg);
-        svgEl('text', { x: xUlt - 66, y: ySeta + 4, 'text-anchor': 'end', style: 'fill:#b3261e;font-size:12.5px;font-weight:750;font-family:inherit' }, svg).textContent = 'Passado';
+      if (espacoDir >= 78 && espacoEsq >= 78) {
+        var largo = espacoDir >= 165;
+        var comp = largo ? 34 : 20;
+        var ySeta = topo + 28;
+        var fs = largo ? '12px' : '11px';
+        var txtFut = largo ? 'Futuro (Previsão)' : 'Futuro';
+        // Seta para a esquerda: ← Passado
+        svgEl('line', { x1: xUlt - 4, x2: xUlt - comp, y1: ySeta, y2: ySeta, style: 'stroke:#c0392b;stroke-width:2' }, svg);
+        svgEl('path', { d: 'M' + (xUlt - comp + 5) + ' ' + (ySeta - 4) + ' L' + (xUlt - comp - 1) + ' ' + ySeta + ' L' + (xUlt - comp + 5) + ' ' + (ySeta + 4), style: 'fill:none;stroke:#c0392b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round' }, svg);
+        svgEl('text', { x: xUlt - comp - 6, y: ySeta + 3.5, 'text-anchor': 'end', style: 'fill:#b3261e;font-size:' + fs + ';font-weight:750;font-family:inherit' }, svg).textContent = 'Passado';
 
-        // Seta azul para a direita: Futuro →
-        svgEl('line', { x1: xUlt + 4, x2: xUlt + 58, y1: ySeta, y2: ySeta, style: 'stroke:var(--serie-casos);stroke-width:2.2' }, svg);
-        svgEl('path', { d: 'M' + (xUlt + 52) + ' ' + (ySeta - 4.5) + ' L' + (xUlt + 60) + ' ' + ySeta + ' L' + (xUlt + 52) + ' ' + (ySeta + 4.5), style: 'fill:none;stroke:var(--serie-casos);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round' }, svg);
-        svgEl('text', { x: xUlt + 66, y: ySeta + 4, 'text-anchor': 'start', style: 'fill:var(--serie-casos);font-size:12.5px;font-weight:750;font-family:inherit' }, svg).textContent = 'Futuro (Previsão)';
+        // Seta para a direita: Futuro →
+        svgEl('line', { x1: xUlt + 4, x2: xUlt + comp, y1: ySeta, y2: ySeta, style: 'stroke:var(--serie-casos);stroke-width:2' }, svg);
+        svgEl('path', { d: 'M' + (xUlt + comp - 5) + ' ' + (ySeta - 4) + ' L' + (xUlt + comp + 1) + ' ' + ySeta + ' L' + (xUlt + comp - 5) + ' ' + (ySeta + 4), style: 'fill:none;stroke:var(--serie-casos);stroke-width:2;stroke-linecap:round;stroke-linejoin:round' }, svg);
+        svgEl('text', { x: xUlt + comp + 6, y: ySeta + 3.5, 'text-anchor': 'start', style: 'fill:var(--serie-casos);font-size:' + fs + ';font-weight:750;font-family:inherit' }, svg).textContent = txtFut;
       }
     }
 
