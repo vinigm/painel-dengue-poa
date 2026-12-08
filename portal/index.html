@@ -927,8 +927,8 @@ main.portal-main {
           <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
         </svg>
         <span class="nav-item-texto">
-          <span>VIGIAR &amp; Mapa UDH</span>
-          <span class="nav-item-meta">335 UDHs de POA · Série 2024–25</span>
+          <span>Grafos &amp; UDHs (VIGIAR)</span>
+          <span class="nav-item-meta">Previsão intraurbana · 335 UDHs</span>
         </span>
       </button>
 
@@ -1010,7 +1010,7 @@ main.portal-main {
             <h2>Três frentes de pesquisa sobre dengue em um só portal para Porto Alegre</h2>
             <p>
               Versão beta demonstrativa (UFRGS · UNIPAMPA) unindo dados reais de <strong>mosquitos (MI-Aedes)</strong>,
-              <strong>notificações suspeitas</strong> e <strong>vulnerabilidade territorial</strong> para co-construção com a SMS-POA.
+              <strong>alertas de notificações suspeitas</strong> e <strong>modelagem intraurbana em grafos por UDH</strong> para co-construção com a SMS-POA.
             </p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1044,13 +1044,13 @@ main.portal-main {
 
           <article class="pilar-card">
             <div class="pilar-topo">
-              <span class="tag turquesa">VIGIAR · Dados &amp; Mapa UDH</span>
+              <span class="tag turquesa">Grafos · Previsão por UDH (VIGIAR)</span>
             </div>
             <h3>Guilherme Malta</h3>
             <p>
-              Infraestrutura de dados, regressão Poisson de <strong>notificações (4 sem)</strong> e mapa interativo das <strong>335 UDHs e 9.697 unidades CNES</strong> de Porto Alegre.
+              Modelagem espaço-temporal em <strong>grafos (GNNs)</strong> para previsão intraurbana de <strong>notificações por UDH</strong> (4 sem), calibração de incerteza e mapa das <strong>335 UDHs</strong> de Porto Alegre.
             </p>
-            <button type="button" class="botao-secundario" data-ir="vigiar-territorio">Ver mapa e série →</button>
+            <button type="button" class="botao-secundario" data-ir="vigiar-territorio">Ver grafos, mapa e série →</button>
           </article>
         </div>
 
@@ -1063,7 +1063,7 @@ main.portal-main {
                   <th>Dimensão</th>
                   <th>Vinícius Guerra<small>MI-Aedes + Plano Municipal</small></th>
                   <th>Silmara Barnabé<small>Alertas Multiescala (ENIAC 2026)</small></th>
-                  <th>Guilherme Malta<small>Plataforma VIGIAR</small></th>
+                  <th>Guilherme Malta<small>Grafos Intraurbanos &amp; VIGIAR</small></th>
                 </tr>
               </thead>
               <tbody>
@@ -1071,31 +1071,31 @@ main.portal-main {
                   <td>Pergunta central</td>
                   <td><em>"Quantos <strong>casos confirmados</strong> POA terá em 1 sem–3 meses e em qual <strong>estágio do Plano</strong>?"</em></td>
                   <td><em>"Quais <strong>semanas/bairros</strong> devem ser priorizados em alerta (alta carga) nas próximas 4 semanas?"</em></td>
-                  <td><em>"Qual o <strong>volume de notificações</strong> esperado em 4 semanas e qual o <strong>retrato territorial</strong>?"</em></td>
+                  <td><em>"Como a demanda de <strong>notificações</strong> evolui e se conecta <strong>entre UDHs</strong> em 4 semanas, com incerteza calibrada?"</em></td>
                 </tr>
                 <tr>
                   <td>Alvo</td>
                   <td><strong>Casos confirmados</strong> (semanal: 1s, 1m, 2m, 3m)</td>
                   <td><strong>Ranking/alerta de risco</strong> (top 20% / P80 de notificações em 4 sem)</td>
-                  <td><strong>Volume de notificações</strong> (soma das próximas 4 semanas)</td>
+                  <td><strong>Notificações por UDH</strong> (soma em 4 sem + intervalos probabilísticos 80%/95%)</td>
                 </tr>
                 <tr>
                   <td>Diferencial</td>
                   <td><strong>Armadilhas MI-Aedes</strong> + clima + cortes do Plano POA 2026</td>
                   <td><strong>Vulnerabilidade social (IVS/IDHM)</strong> + anomalia sazonal + aceleração</td>
-                  <td><strong>Base nacional + 335 UDHs de POA</strong>, CNES e modelo Poisson <code>v44</code></td>
+                  <td><strong>Grafos espaço-temporais (GNNs, atenção municipal, OSM + CNES)</strong> + ensembles por regime e mapa das 335 UDHs</td>
                 </tr>
                 <tr>
                   <td>Foco atual</td>
                   <td><strong>100% Porto Alegre</strong> (evolução p/ bairro no doutorado)</td>
                   <td>5 capitais (POA: AP 0,971) → <strong>versão dedicada a bairros de POA</strong></td>
-                  <td>Atlas nacional + 104 sem de validação e mapa de <strong>Porto Alegre</strong></td>
+                  <td>5 capitais (1.373 UDHs; <strong>235 UDHs em POA</strong> · 2023–24) + referência municipal <code>v44</code> e Atlas VIGIAR</td>
                 </tr>
                 <tr>
                   <td>Por que juntos?</td>
                   <td>Traz o dado real de <strong>mosquitos em campo</strong> (que os outros não usam)</td>
                   <td>Chega <strong>antes da confirmação</strong> laboratorial e prioriza risco social</td>
-                  <td>Dá a <strong>base territorial (335 UDHs/CNES)</strong> e engenharia de dados</td>
+                  <td>Traz a <strong>previsão intraurbana em grafos por UDH</strong>, incerteza calibrada e leitura territorial (335 UDHs / CNES)</td>
                 </tr>
               </tbody>
             </table>
@@ -1188,11 +1188,11 @@ main.portal-main {
             <span class="hero-kicker">Versão Beta · UFRGS · UNIPAMPA · SMS Porto Alegre</span>
             <h1>Inteligência epidemiológica unificada para dengue em Porto Alegre</h1>
             <p>
-              Reunimos <strong>MI-Aedes + casos confirmados</strong>, <strong>alertas precoces de notificações</strong> e <strong>335 UDHs mapeadas</strong> em uma plataforma pronta para evoluir com a SMS-POA.
+              Reunimos <strong>MI-Aedes + casos confirmados</strong>, <strong>alertas precoces de notificações</strong> e <strong>modelagem intraurbana em grafos por UDH</strong> em uma plataforma pronta para evoluir com a SMS-POA.
             </p>
             <div class="hero-acoes">
               <button type="button" class="btn-hero-primario" data-ir="previsao-casos">Previsão (MI-Aedes)</button>
-              <button type="button" class="btn-hero-sec" data-ir="vigiar-territorio">Mapa das 335 UDHs</button>
+              <button type="button" class="btn-hero-sec" data-ir="vigiar-territorio">Grafos &amp; 335 UDHs</button>
               <button type="button" class="btn-hero-sec" data-ir="roadmap-parceria">Parceria SMS</button>
             </div>
           </div>
@@ -1201,7 +1201,7 @@ main.portal-main {
             <ul class="hero-lista">
               <li><span class="hero-check">✓</span><span><strong>Sinal precoce (4 sem):</strong> antecipa demanda antes da confirmação laboratorial.</span></li>
               <li><span class="hero-check">✓</span><span><strong>Uso real do MI-Aedes:</strong> conecta armadilhas ao Plano de Contingência 2026.</span></li>
-              <li><span class="hero-check">✓</span><span><strong>Foco territorial:</strong> 335 UDHs + CNES e rota clara para <strong>previsão por bairro</strong>.</span></li>
+              <li><span class="hero-check">✓</span><span><strong>Foco territorial:</strong> modelagem em grafos por UDH (235 UDHs no painel POA), mapa de 335 UDHs e rota para <strong>bairros</strong>.</span></li>
             </ul>
           </div>
         </div>
@@ -1218,14 +1218,14 @@ main.portal-main {
             <span class="kpi-detalhe">Precision@top20% de <strong>100%</strong> (teste 2025)</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-rotulo">Erro em Notificações</span>
-            <span class="kpi-valor turquesa">−38,0%</span>
-            <span class="kpi-detalhe">Redução no MAE em POA (104 sem · VIGIAR)</span>
+            <span class="kpi-rotulo">Grafos / UDHs · POA</span>
+            <span class="kpi-valor turquesa">MAE 4,31 · WIS 2,65</span>
+            <span class="kpi-detalhe">Previsão intraurbana 4 sem (235 UDHs · 2023–24)</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-rotulo">Território POA</span>
             <span class="kpi-valor">335 UDHs</span>
-            <span class="kpi-detalhe">IVS, IDHM, renda e 9.697 unidades CNES</span>
+            <span class="kpi-detalhe">IVS/IDHM (2010) e 9.697 CNES vinculados (jul/2026)</span>
           </div>
         </div>
 
@@ -1234,11 +1234,11 @@ main.portal-main {
           <ol class="fluxo" aria-label="Ciclo integrado de vigilância">
             <li class="fluxo-caixa"><strong>1. Dados de POA</strong><span>MI-Aedes · SINAN · Clima · UDHs</span></li>
             <li class="seta" aria-hidden="true"></li>
-            <li class="fluxo-caixa"><strong>2. Alerta (4 sem)</strong><span>Notificações (Silmara + VIGIAR)</span></li>
+            <li class="fluxo-caixa"><strong>2. Alerta (4 sem)</strong><span>Notificações suspeitas (Silmara)</span></li>
             <li class="seta" aria-hidden="true"></li>
             <li class="fluxo-caixa"><strong>3. Casos &amp; Estágio</strong><span>MI-Aedes 1s–3m (Vinícius)</span></li>
             <li class="seta" aria-hidden="true"></li>
-            <li class="fluxo-caixa"><strong>4. Ação Focalizada</strong><span>Priorização por UDH / bairro</span></li>
+            <li class="fluxo-caixa"><strong>4. Foco por UDH</strong><span>Grafos intraurbanos &amp; mapa (Guilherme)</span></li>
           </ol>
         </div>
 
@@ -1444,20 +1444,130 @@ main.portal-main {
 
         <div class="barra-proximo">
           <span class="nota-rodape-card" style="margin:0"><strong>Silmara Barnabé</strong> · ENIAC 2026 · Em expansão para bairros de Porto Alegre.</span>
-          <button type="button" class="botao-secundario" data-ir="vigiar-territorio">Próximo: VIGIAR &amp; Mapa UDH →</button>
+          <button type="button" class="botao-secundario" data-ir="vigiar-territorio">Próximo: Grafos &amp; UDHs (VIGIAR) →</button>
         </div>
       </section>
 
       <!-- ================================================================ -->
-      <!-- SEÇÃO 4: VIGIAR — SÉRIE 4 SEMANAS & MAPA 335 UDHS (GUILHERME)    -->
+      <!-- SEÇÃO 4: GRAFOS INTRAURBANOS, MAPA 335 UDHS & VIGIAR (GUILHERME) -->
       <!-- ================================================================ -->
       <section class="secao-portal" id="sec-vigiar-territorio" hidden>
+        <div class="banner-poa">
+          <div>
+            <h3>Modelagem Espaço-Temporal em Grafos · Previsão Intraurbana por UDH (Mestrado PPGC/UFRGS)</h3>
+            <p>
+              Pesquisa de mestrado de <strong>Guilherme Malta</strong> (orientação Profa. Dra. Mariana Recamonde-Mendoza):
+              avalia o valor de <strong>grafos territoriais (GNNs)</strong>, atenção espaço-temporal e <strong>ensembles causais por regime</strong>
+              com calibração probabilística na previsão acumulada de 4 semanas de notificações por UDH (5 capitais · 1.373 UDHs · <strong>235 UDHs no painel de Porto Alegre</strong>).
+            </p>
+          </div>
+          <div class="banner-poa-numeros">
+            <div class="mini-stat"><strong>235</strong><span>UDHs no painel POA</span></div>
+            <div class="mini-stat"><strong>4,31</strong><span>MAE (T_GLOBAL · POA)</span></div>
+            <div class="mini-stat"><strong>2,65</strong><span>WIS (Híbrido NB · POA)</span></div>
+          </div>
+        </div>
+
         <section class="cartao-grande">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0 0 4px">Abordagem em Grafos para Predição de Notificações por UDH</h2>
+              <p class="subtexto" style="margin:0">
+                Avaliação controlada em 2023–2024 (purga causal de 34 dias; 2025–2026 mantidos vedados contra vazamento).
+              </p>
+            </div>
+            <span class="tag turquesa">11.797 pares UDH–origem ativos em POA</span>
+          </div>
+
+          <div class="encaixe-grid" style="margin-top:0; margin-bottom:16px;">
+            <div class="encaixe-box">
+              <h3>1. Construção de Grafos &amp; Controles Estritos</h3>
+              <p>
+                Cada nó representa uma <strong>UDH com serviços notificantes</strong>. Foram testadas 4 famílias de conectividade —
+                <strong>adjacência geográfica</strong>, <strong>correlação funcional residual</strong> (<code>FR</code>),
+                <strong>grafo direcionado <em>lead-lag</em></strong> (1–4 sem) e <strong>captação viária real (OpenStreetMap + massa CNES mensal pré-corte)</strong> —
+                sempre auditadas frente a controles locais (<code>L</code>) e religações aleatórias com grau preservado (Maslov–Sneppen).
+              </p>
+            </div>
+            <div class="encaixe-box">
+              <h3>2. Achados Científicos &amp; Valor Operacional</h3>
+              <p>
+                Sob controles rigorosos, grafos par-a-par isolados empatam com o controle local porque a sincronização municipal já concentra o sinal compartilhado.
+                O ganho consistente vem da <strong>atenção espaço-temporal municipal (<code>T_GLOBAL</code>)</strong>, da <strong>combinação multi-família por regime</strong>
+                e da <strong>calibração probabilística</strong> (GNN Binomial Negativa + Conformal Mondrian, calibrando o IC 80% em ~80–83% e cortando a largura do IC 95% em −35,1%).
+              </p>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="tabela-dados">
+              <thead>
+                <tr>
+                  <th>Modelo / Família (Avaliação 2023–2024 · Porto Alegre)</th>
+                  <th class="num">MAE médio<small style="display:block;font-weight:500;text-transform:none">notif. / UDH / 4 sem</small></th>
+                  <th class="num">WIS bruto<small style="display:block;font-weight:500;text-transform:none">menor é melhor</small></th>
+                  <th class="num">log-WIS<small style="display:block;font-weight:500;text-transform:none">escala log</small></th>
+                  <th>Papel no estudo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CatBoost local</strong> (<code>C0</code>)</td>
+                  <td class="num">4,66</td>
+                  <td class="num">3,69</td>
+                  <td class="num">0,197</td>
+                  <td>Âncora tabular (forte em anos moderados como 2023)</td>
+                </tr>
+                <tr>
+                  <td><strong>GRU + Grafo de Captação OSM/CNES</strong> (<code>G_GRAV_INFLOW</code>)</td>
+                  <td class="num">4,65</td>
+                  <td class="num">3,27</td>
+                  <td class="num">0,191</td>
+                  <td>Grafo direcionado fluxo residencial → serviço notificante</td>
+                </tr>
+                <tr class="linha-destaque">
+                  <td><strong>STGformer · Atenção Municipal</strong> (<code>T_GLOBAL</code>)</td>
+                  <td class="num"><strong>4,31</strong></td>
+                  <td class="num">3,87</td>
+                  <td class="num">0,200</td>
+                  <td>Menor erro pontual individual em Porto Alegre (2,22 em 2023 · 6,39 em 2024)</td>
+                </tr>
+                <tr>
+                  <td><strong>GNN v2 + Grafo Gravitacional + Binomial Negativa</strong> (<code>V2_GRAV_NB</code>)</td>
+                  <td class="num">4,88</td>
+                  <td class="num">3,01</td>
+                  <td class="num">0,210</td>
+                  <td>Calibração nativa do IC 80% (80,9% em 2023 · 82,9% em 2024 nas 5 capitais)</td>
+                </tr>
+                <tr>
+                  <td><strong>Ensemble Causal por Regime + Conformal Mondrian</strong> (<code>ENS_REGIME_MONDRIAN</code>)</td>
+                  <td class="num">4,37</td>
+                  <td class="num">2,73</td>
+                  <td class="num">0,193</td>
+                  <td>Supera <code>T_GLOBAL</code> em MAE, WIS e log-WIS nas 5 capitais (−35,1% largura IC 95%)</td>
+                </tr>
+                <tr class="linha-destaque">
+                  <td><strong>Ensemble Híbrido Probabilístico NB</strong> (<code>ENS_PROB_HYBRID</code>)</td>
+                  <td class="num">4,37</td>
+                  <td class="num"><strong>2,65</strong></td>
+                  <td class="num">0,223</td>
+                  <td>Menor WIS bruto em POA (−31,5% vs. <code>T_GLOBAL</code>) unindo ensemble + dispersão NB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="nota-rodape-card">
+            Alvo intraurbano: soma das notificações registradas nos serviços da UDH nas 4 semanas seguintes (inclui registros posteriormente descartados; 122 UDHs ativas em 2023 e 129 em 2024 em POA).
+            Resultados extraídos de <code>vigiar-mestrado</code> (5 capitais: 52.499 pares ativos em 2023–2024; zero leitura de 2025–2026).
+          </p>
+        </section>
+
+        <section class="cartao-grande espaco-topo">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
             <div>
-              <h2 style="margin:0 0 4px">Mapa de Porto Alegre — 335 UDHs</h2>
+              <h2 style="margin:0 0 4px">Base Territorial · Mapa de Porto Alegre — 335 UDHs</h2>
               <p class="subtexto" style="margin:0">
-                Vulnerabilidade (IPEA) e rede CNES (jul/2026) da plataforma <strong>VIGIAR</strong>. Clique ou busque uma região.
+                Vulnerabilidade social (IPEA/AVS, ref. 2010) e 9.697 estabelecimentos CNES vinculados às UDHs (jul/2026; 9.808 no município) da iniciativa coletiva <strong>VIGIAR (MLab/UFRGS)</strong>. Clique ou busque uma região.
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1482,7 +1592,7 @@ main.portal-main {
                 <span id="legenda-max">—</span>
               </div>
               <p class="nota-rodape-card">
-                UDHs são recortes homogêneos de vulnerabilidade usados para priorização territorial.
+                UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal <code>v44</code> abaixo.
               </p>
             </div>
 
@@ -1493,10 +1603,10 @@ main.portal-main {
                 <p class="udh-detalhe-nome" id="udh-nome">Selecione uma UDH no mapa</p>
                 <p class="udh-detalhe-sub" id="udh-sub">335 UDHs · Porto Alegre (IBGE 4314902)</p>
                 <div class="udh-metricas-grid">
-                  <div class="udh-met"><span>IVS (0 a 1)</span><strong id="udh-ivs">—</strong></div>
-                  <div class="udh-met"><span>IDHM (0 a 1)</span><strong id="udh-idhm">—</strong></div>
-                  <div class="udh-met"><span>Renda per capita</span><strong id="udh-inc">—</strong></div>
-                  <div class="udh-met"><span>Unidades CNES</span><strong id="udh-cnes">—</strong></div>
+                  <div class="udh-met"><span>IVS (2010 · 0 a 1)</span><strong id="udh-ivs">—</strong></div>
+                  <div class="udh-met"><span>IDHM (2010 · 0 a 1)</span><strong id="udh-idhm">—</strong></div>
+                  <div class="udh-met"><span>Renda per capita (2010)</span><strong id="udh-inc">—</strong></div>
+                  <div class="udh-met"><span>CNES vinculados (jul/26)</span><strong id="udh-cnes">—</strong></div>
                 </div>
               </div>
 
@@ -1514,38 +1624,39 @@ main.portal-main {
         <section class="cartao-grande espaco-topo">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
-              <h2 style="margin:0 0 4px">VIGIAR · Notificações 4 Semanas — Porto Alegre (2024–2025)</h2>
+              <h2 style="margin:0 0 4px">Referência Municipal VIGIAR (Health Meeting) · Notificações 4 Semanas — POA (2024–2025)</h2>
               <p class="subtexto" style="margin:0">
-                104 semanas reais do modelo Poisson (<code>v44</code> · histórico + clima · soma t+1 a t+4).
+                104 semanas retrospectivas da configuração municipal congelada Poisson (<code>v44</code> · histórico + clima · soma t+1 a t+4 de todas as notificações por município de notificação).
               </p>
             </div>
             <div class="chips" style="margin:0" id="chips-vigiar-ano">
               <button type="button" class="chip" data-ano="todos" aria-pressed="true">2024–2025 (104 sem)</button>
-              <button type="button" class="chip" data-ano="2025" aria-pressed="false">2025 (Epidemia)</button>
-              <button type="button" class="chip" data-ano="2024" aria-pressed="false">2024</button>
+              <button type="button" class="chip" data-ano="2025" aria-pressed="false">2025 (52 sem)</button>
+              <button type="button" class="chip" data-ano="2024" aria-pressed="false">2024 (52 sem)</button>
             </div>
           </div>
 
           <div class="kpi-grid-4" style="margin:0 0 14px;" id="vigiar-kpis">
-            <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">MAE do Modelo</span><span class="kpi-valor turquesa" id="vk-mae">—</span><span class="kpi-detalhe" id="vk-mae-sub">Notificações / 4 sem</span></div>
+            <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">MAE do Modelo (v44)</span><span class="kpi-valor turquesa" id="vk-mae">—</span><span class="kpi-detalhe" id="vk-mae-sub">Notificações / 4 sem</span></div>
             <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">MAE Persistência</span><span class="kpi-valor" id="vk-base">—</span><span class="kpi-detalhe">Baseline de 4 semanas</span></div>
-            <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">Redução de Erro</span><span class="kpi-valor azul" id="vk-red">—</span><span class="kpi-detalhe">Ganho sobre persistência</span></div>
+            <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">Redução de Erro</span><span class="kpi-valor azul" id="vk-red">—</span><span class="kpi-detalhe">Ganho sobre persistência 4 sem</span></div>
             <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">Pico Observado (4 sem)</span><span class="kpi-valor" id="vk-pico">—</span><span class="kpi-detalhe" id="vk-wape">WAPE —</span></div>
           </div>
 
           <div class="chips" style="margin-bottom:8px;">
             <button type="button" class="chip chip-serie" id="toggle-v-obs" aria-pressed="true" style="--cor:var(--tinta)"><span class="amostra"></span>Observado (SINAN)</button>
-            <button type="button" class="chip chip-serie" id="toggle-v-pred" aria-pressed="true" style="--cor:var(--turquesa)"><span class="amostra tracejada"></span>Previsto (VIGIAR v44)</button>
+            <button type="button" class="chip chip-serie" id="toggle-v-pred" aria-pressed="true" style="--cor:var(--turquesa)"><span class="amostra tracejada"></span>Previsto (VIGIAR v44 · municipal)</button>
             <button type="button" class="chip chip-serie" id="toggle-v-base" aria-pressed="false" style="--cor:var(--ano-3)"><span class="amostra tracejada"></span>Baseline (Persistência 4 sem)</button>
           </div>
           <div class="area" id="chart-vigiar-poa"></div>
           <p class="nota-rodape-card">
-            Avaliação retrospectiva <code>r20260913T164702_dbba0708</code> (VIGIAR · MLab/UFRGS). Janelas móveis de 4 semanas sobrepõem-se.
+            Avaliação retrospectiva da rodada congelada <code>r20260913T164702_dbba0708</code> (VIGIAR Health Meeting · set/2026; anos 2024–2025 previamente explorados, independente dos experimentos do mestrado acima).
+            Unidade: todas as notificações por município de notificação (não equivale a incidência ou pessoas únicas). Janelas móveis de 4 semanas sobrepõem-se e não devem ser somadas como total anual.
           </p>
         </section>
 
         <div class="barra-proximo">
-          <span class="nota-rodape-card" style="margin:0">Plataforma VIGIAR construída por <strong>Guilherme Malta</strong> (MLab / INF-UFRGS · 5.570 municípios no Atlas nacional).</span>
+          <span class="nota-rodape-card" style="margin:0">Pesquisa em grafos/UDHs e observatórios web conduzidos por <strong>Guilherme Malta</strong> (PPGC / MLab · INF-UFRGS) sobre a plataforma coletiva <strong>VIGIAR</strong> (MLab/UFRGS · 5.570 municípios no Atlas nacional).</span>
           <button type="button" class="botao-secundario" data-ir="roadmap-parceria">Próximo: Roadmap &amp; Parceria SMS-POA →</button>
         </div>
       </section>
@@ -1557,11 +1668,11 @@ main.portal-main {
         <div class="roadmap-grid">
           <article class="fase-card f1">
             <span class="tag verde">Fase 1 · Hoje (Beta)</span>
-            <h3>Escala Municipal Validada</h3>
+            <h3>Escala Municipal &amp; UDHs (CNES)</h3>
             <ul>
               <li>Previsão de casos + <strong>MI-Aedes</strong> (1s a 3m) no Plano Municipal.</li>
               <li>Alertas de notificações 4 sem (<strong>AP 0,971</strong> em POA).</li>
-              <li>Mapa real das <strong>335 UDHs</strong> + 9.697 unidades CNES.</li>
+              <li>Modelagem intraurbana em <strong>grafos por UDH</strong> (235 UDHs no painel POA, serviço notificante CNES) + mapa das <strong>335 UDHs</strong> e 9.697 CNES vinculados.</li>
             </ul>
           </article>
 
@@ -1569,7 +1680,7 @@ main.portal-main {
             <span class="tag turquesa">Fase 2 · Com a SMS-POA</span>
             <h3>Previsão por Bairro &amp; Rotina</h3>
             <ul>
-              <li>Cruzar <strong>MI-Aedes + casos por bairro</strong> (protocolo ético).</li>
+              <li>Evoluir os <strong>grafos territoriais</strong> do serviço notificante (CNES) para o <strong>bairro/UDH de residência</strong> (protocolo ético), cruzando com <strong>MI-Aedes</strong> espacializado.</li>
               <li>Alertas dedicados a <strong>bairros de Porto Alegre</strong>.</li>
               <li>Atualização semanal e boletim direto para a Vigilância.</li>
             </ul>
@@ -1639,7 +1750,7 @@ main.portal-main {
                   <p class="pessoa-papel">INF / MLab · UFRGS</p>
                 </div>
               </div>
-              <p class="pessoa-desc">Machine Learning em saúde, VIGIAR e alertas multiescala.</p>
+              <p class="pessoa-desc">Machine Learning em saúde, plataforma VIGIAR, grafos espaço-temporais e alertas multiescala.</p>
             </div>
             <div class="pessoa-card">
               <div class="pessoa-cabeca">
@@ -1683,10 +1794,10 @@ main.portal-main {
                 <div class="avatar turquesa">GM</div>
                 <div>
                   <p class="pessoa-nome">Guilherme Malta</p>
-                  <p class="pessoa-papel">INF / MLab · UFRGS</p>
+                  <p class="pessoa-papel">PPGC / MLab · UFRGS</p>
                 </div>
               </div>
-              <p class="pessoa-desc">Plataforma VIGIAR, engenharia de dados (335 UDHs/CNES) e previsão 4 sem.</p>
+              <p class="pessoa-desc">Modelagem espaço-temporal em grafos (GNNs) para previsão intraurbana por UDH, calibração de incerteza e observatórios web do VIGIAR.</p>
             </div>
           </div>
         </section>
@@ -1694,7 +1805,7 @@ main.portal-main {
         <section class="cartao-grande espaco-topo">
           <h2>Fontes &amp; Governança</h2>
           <p class="subtexto" style="margin-bottom:0">
-            <strong>Fontes:</strong> SINAN · MI-Aedes/SMS-POA · NASA POWER · INMET · CNES · IBGE/IPEA (UDHs). &nbsp;|&nbsp;
+            <strong>Fontes:</strong> SINAN · MI-Aedes/SMS-POA · NASA POWER · INMET · CNES · IBGE/IPEA (UDHs) · OpenStreetMap. &nbsp;|&nbsp;
             <strong>LGPD:</strong> apenas dados agregados (zero dado pessoal). &nbsp;|&nbsp;
             <strong>Status:</strong> protótipo beta acadêmico — não substitui boletins oficiais.
           </p>
@@ -1811,8 +1922,8 @@ main.portal-main {
       sub: 'Módulo Silmara Barnabé (ENIAC 2026) · Priorização operacional multiescala em expansão para Porto Alegre'
     },
     'vigiar-territorio': {
-      titulo: 'VIGIAR · Série 4 Semanas & Mapa das 335 UDHs de Porto Alegre',
-      sub: 'Módulo Guilherme Malta (MLab/UFRGS) · Vulnerabilidade territorial, CNES e validação retrospectiva 2024–2025'
+      titulo: 'Grafos Intraurbanos & Mapa das 335 UDHs de Porto Alegre (VIGIAR)',
+      sub: 'Módulo Guilherme Malta (PPGC / MLab · UFRGS) · Previsão em grafos por UDH (2023–24), base territorial e referência municipal v44'
     },
     'roadmap-parceria': {
       titulo: 'Roadmap & Proposta de Parceria SMS-POA',
