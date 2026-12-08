@@ -729,8 +729,32 @@ main.portal-main {
   padding: 12px;
   position: relative;
 }
-.mapa-svg-wrap { position: relative; max-height: 540px; display: flex; justify-content: center; }
-.mapa-svg-wrap svg { width: 100%; max-width: 470px; height: auto; max-height: 520px; }
+.mapa-zoom-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px;
+  margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--linha);
+}
+.mapa-zoom-dica { font-size: 11.5px; color: var(--suave); }
+.mapa-zoom-controles { display: inline-flex; align-items: center; gap: 4px; }
+.btn-zoom-mapa {
+  font: inherit; font-size: 13px; font-weight: 650; line-height: 1;
+  min-width: 30px; height: 28px; padding: 0 9px;
+  border-radius: 7px; border: 1px solid var(--linha-forte);
+  background: var(--painel); color: var(--tinta); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-zoom-mapa:hover:not(:disabled) { border-color: var(--botao); color: var(--botao); }
+.btn-zoom-mapa:disabled { opacity: .45; cursor: default; }
+.mapa-zoom-nivel {
+  font-size: 12px; font-weight: 650; color: var(--tinta2); min-width: 38px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mapa-svg-wrap {
+  position: relative; max-height: 560px; display: flex; justify-content: center;
+  overflow: hidden; border-radius: 9px; background: var(--painel); border: 1px solid var(--linha);
+  touch-action: none; user-select: none; cursor: grab;
+}
+.mapa-svg-wrap.arrastando { cursor: grabbing; }
+.mapa-svg-wrap svg { width: 100%; max-width: 500px; height: auto; max-height: 550px; display: block; }
 .udh-poly {
   stroke: rgba(255,255,255,.55);
   stroke-width: 0.6;
@@ -782,47 +806,64 @@ main.portal-main {
 .udh-row-btn.ativa { background: var(--turquesa-bg); font-weight: 650; }
 .udh-row-val { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--turquesa); flex: none; }
 
-/* ---------- Mapa Interativo de Grafos & Malha Viária (POA) ---------- */
-.grafo-controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
-.grafo-controles .chips { margin: 0; }
-.grafo-poly-bg { fill: #edf1f6; stroke: rgba(71, 85, 105, .28); stroke-width: 0.55; transition: fill .12s ease; }
-.grafo-poly-bg.modelada { fill: #e3eaf3; cursor: pointer; }
-.grafo-poly-bg.modelada:hover { fill: #d5e3f4; }
-.grafo-poly-bg.ativa { fill: rgba(30, 175, 157, .22); stroke: var(--turquesa); stroke-width: 1.4; }
-:root[data-theme="dark"] .grafo-poly-bg { fill: #1a2232; stroke: rgba(148, 163, 184, .22); }
-:root[data-theme="dark"] .grafo-poly-bg.modelada { fill: #202b3e; }
-:root[data-theme="dark"] .grafo-poly-bg.modelada:hover { fill: #283751; }
-:root[data-theme="dark"] .grafo-poly-bg.ativa { fill: rgba(44, 201, 182, .22); stroke: var(--turquesa-vivo); }
+/* ---------- Camada de Grafos & Malha Viária no Mapa de UDHs ---------- */
+.grafo-subbarra {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 9px 12px; margin: -4px 0 12px;
+  background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px;
+}
+.grafo-subbarra[hidden] { display: none; }
+.grafo-subbarra .chips { margin: 0; }
+.udh-poly.modo-grafo { fill: #f1f4f8; stroke: rgba(100, 116, 139, .32); stroke-dasharray: 2.2 2; cursor: pointer; }
+.udh-poly.modo-grafo.modelada { fill: #e3eaf3; stroke: rgba(71, 85, 105, .34); stroke-dasharray: none; }
+.udh-poly.modo-grafo.modelada:hover { fill: #d4e2f4; }
+.udh-poly.modo-grafo.ativa { fill: rgba(30, 175, 157, .22); stroke: var(--turquesa); stroke-dasharray: none; }
+:root[data-theme="dark"] .udh-poly.modo-grafo { fill: #151c29; stroke: rgba(148, 163, 184, .2); }
+:root[data-theme="dark"] .udh-poly.modo-grafo.modelada { fill: #202b3e; stroke: rgba(148, 163, 184, .28); }
+:root[data-theme="dark"] .udh-poly.modo-grafo.modelada:hover { fill: #293852; }
+:root[data-theme="dark"] .udh-poly.modo-grafo.ativa { fill: rgba(44, 201, 182, .22); stroke: var(--turquesa-vivo); }
 
-.grafo-via-sec { fill: none; stroke: #94a3b8; stroke-width: 0.65; opacity: .45; pointer-events: none; }
-.grafo-via-major { fill: none; stroke: #475569; stroke-width: 1.25; opacity: .72; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-:root[data-theme="dark"] .grafo-via-sec { stroke: #64748b; opacity: .35; }
-:root[data-theme="dark"] .grafo-via-major { stroke: #94a3b8; opacity: .65; }
+.grafo-via-sec { fill: none; stroke: #94a3b8; opacity: .48; pointer-events: none; }
+.grafo-via-major { fill: none; stroke: #475569; opacity: .76; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+:root[data-theme="dark"] .grafo-via-sec { stroke: #64748b; opacity: .36; }
+:root[data-theme="dark"] .grafo-via-major { stroke: #94a3b8; opacity: .68; }
 
-.grafo-aresta-bg { fill: none; stroke: var(--botao); stroke-width: 0.65; opacity: .13; pointer-events: none; }
-:root[data-theme="dark"] .grafo-aresta-bg { stroke: #60a5fa; opacity: .15; }
+.grafo-aresta-bg { fill: none; stroke: var(--botao); opacity: .14; pointer-events: none; }
+:root[data-theme="dark"] .grafo-aresta-bg { stroke: #60a5fa; opacity: .16; }
 .grafo-aresta-in { fill: none; stroke: var(--turquesa); stroke-linecap: round; pointer-events: none; }
 .grafo-aresta-out { fill: none; stroke: #df7724; stroke-linecap: round; pointer-events: none; }
 :root[data-theme="dark"] .grafo-aresta-in { stroke: var(--turquesa-vivo); }
 :root[data-theme="dark"] .grafo-aresta-out { stroke: #ee9650; }
 
-.grafo-no { fill: var(--botao); stroke: #ffffff; stroke-width: 0.8; opacity: .78; cursor: pointer; transition: opacity .12s ease, r .12s ease; }
+.grafo-no { fill: var(--botao); stroke: #ffffff; opacity: .82; cursor: pointer; transition: opacity .12s ease; }
 :root[data-theme="dark"] .grafo-no { stroke: #0f141d; }
 .grafo-no.esmaecido { opacity: .24; }
-.grafo-no.viz-in { fill: var(--turquesa); opacity: 1; stroke-width: 1.2; }
-.grafo-no.viz-out { fill: #df7724; opacity: 1; stroke-width: 1.2; }
-.grafo-no.viz-ambos { fill: #7652b0; opacity: 1; stroke-width: 1.2; }
-.grafo-no.ativo { fill: #0c2140; stroke: var(--turquesa-vivo); stroke-width: 2.4; opacity: 1; }
+.grafo-no.viz-in { fill: var(--turquesa); opacity: 1; }
+.grafo-no.viz-out { fill: #df7724; opacity: 1; }
+.grafo-no.viz-ambos { fill: #7652b0; opacity: 1; }
+.grafo-no.ativo { fill: #0c2140; stroke: var(--turquesa-vivo); opacity: 1; }
 :root[data-theme="dark"] .grafo-no.ativo { fill: #ffffff; stroke: var(--turquesa-vivo); }
 
-.grafo-legenda {
-  margin-top: 10px;
-  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
-  font-size: 12px; color: var(--suave);
+.legenda-grafo-box {
+  margin-top: 10px; padding: 11px 13px;
+  background: var(--painel); border: 1px solid var(--linha); border-radius: 10px;
 }
-.grafo-leg-item { display: inline-flex; align-items: center; gap: 6px; }
-.grafo-leg-linha { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; border-radius: 2px; }
-.grafo-leg-ponto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.legenda-grafo-box[hidden], .legenda-mapa[hidden], .grafo-atalhos-wrap[hidden] { display: none; }
+.legenda-grafo-titulo {
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--suave); margin: 0 0 8px;
+}
+.legenda-grafo-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px;
+  font-size: 12px; color: var(--tinta2); line-height: 1.35;
+}
+.legenda-grafo-item { display: flex; align-items: flex-start; gap: 8px; }
+.legenda-grafo-icone { flex: none; width: 28px; height: 16px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.legenda-grafo-item strong { color: var(--tinta); font-weight: 650; }
+@media (max-width: 600px) {
+  .legenda-grafo-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 .grafo-atalhos { display: flex; flex-wrap: wrap; gap: 5px; }
 .grafo-atalho {
   font: inherit; font-size: 12px; font-weight: 550; padding: 3px 9px; border-radius: 999px;
@@ -981,8 +1022,8 @@ main.portal-main {
           <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
         </svg>
         <span class="nav-item-texto">
-          <span>Grafos &amp; UDHs (VIGIAR)</span>
-          <span class="nav-item-meta">Previsão intraurbana · 335 UDHs</span>
+          <span>VIGIAR &amp; Mapa UDH</span>
+          <span class="nav-item-meta">Grafos · 335 UDHs · Série 2024–25</span>
         </span>
       </button>
 
@@ -1498,199 +1539,20 @@ main.portal-main {
 
         <div class="barra-proximo">
           <span class="nota-rodape-card" style="margin:0"><strong>Silmara Barnabé</strong> · ENIAC 2026 · Em expansão para bairros de Porto Alegre.</span>
-          <button type="button" class="botao-secundario" data-ir="vigiar-territorio">Próximo: Grafos &amp; UDHs (VIGIAR) →</button>
+          <button type="button" class="botao-secundario" data-ir="vigiar-territorio">Próximo: VIGIAR &amp; Mapa UDH →</button>
         </div>
       </section>
 
       <!-- ================================================================ -->
-      <!-- SEÇÃO 4: GRAFOS INTRAURBANOS, MAPA 335 UDHS & VIGIAR (GUILHERME) -->
+      <!-- SEÇÃO 4: VIGIAR — MAPA 335 UDHS & GRAFOS + SÉRIE 4 SEM (GUILHERME)-->
       <!-- ================================================================ -->
       <section class="secao-portal" id="sec-vigiar-territorio" hidden>
-        <div class="banner-poa">
-          <div>
-            <h3>Modelagem Espaço-Temporal em Grafos · Previsão Intraurbana por UDH (Mestrado PPGC/UFRGS)</h3>
-            <p>
-              Pesquisa de mestrado de <strong>Guilherme Malta</strong> (orientação Profa. Dra. Mariana Recamonde-Mendoza):
-              avalia o valor de <strong>grafos territoriais (GNNs)</strong>, atenção espaço-temporal e <strong>ensembles causais por regime</strong>
-              com calibração probabilística na previsão acumulada de 4 semanas de notificações por UDH (5 capitais · 1.373 UDHs · <strong>235 UDHs no painel de Porto Alegre</strong>).
-            </p>
-          </div>
-          <div class="banner-poa-numeros">
-            <div class="mini-stat"><strong>235</strong><span>UDHs no painel POA</span></div>
-            <div class="mini-stat"><strong>4,31</strong><span>MAE (T_GLOBAL · POA)</span></div>
-            <div class="mini-stat"><strong>2,65</strong><span>WIS (Híbrido NB · POA)</span></div>
-          </div>
-        </div>
-
         <section class="cartao-grande">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-            <div>
-              <h2 style="margin:0 0 4px">Abordagem em Grafos para Predição de Notificações por UDH</h2>
-              <p class="subtexto" style="margin:0">
-                Avaliação controlada em 2023–2024 (purga causal de 34 dias; 2025–2026 mantidos vedados contra vazamento).
-              </p>
-            </div>
-            <span class="tag turquesa">11.797 pares UDH–origem ativos em POA</span>
-          </div>
-
-          <div class="encaixe-grid" style="margin-top:0; margin-bottom:16px;">
-            <div class="encaixe-box">
-              <h3>1. Construção de Grafos &amp; Controles Estritos</h3>
-              <p>
-                Cada nó representa uma <strong>UDH com serviços notificantes</strong>. Foram testadas 4 famílias de conectividade —
-                <strong>adjacência geográfica</strong>, <strong>correlação funcional residual</strong> (<code>FR</code>),
-                <strong>grafo direcionado <em>lead-lag</em></strong> (1–4 sem) e <strong>captação viária real (OpenStreetMap + massa CNES mensal pré-corte)</strong> —
-                sempre auditadas frente a controles locais (<code>L</code>) e religações aleatórias com grau preservado (Maslov–Sneppen).
-              </p>
-            </div>
-            <div class="encaixe-box">
-              <h3>2. Achados Científicos &amp; Valor Operacional</h3>
-              <p>
-                Sob controles rigorosos, grafos par-a-par isolados empatam com o controle local porque a sincronização municipal já concentra o sinal compartilhado.
-                O ganho consistente vem da <strong>atenção espaço-temporal municipal (<code>T_GLOBAL</code>)</strong>, da <strong>combinação multi-família por regime</strong>
-                e da <strong>calibração probabilística</strong> (GNN Binomial Negativa + Conformal Mondrian, calibrando o IC 80% em ~80–83% e cortando a largura do IC 95% em −35,1%).
-              </p>
-            </div>
-          </div>
-
-          <div style="overflow-x:auto">
-            <table class="tabela-dados">
-              <thead>
-                <tr>
-                  <th>Modelo / Família (Avaliação 2023–2024 · Porto Alegre)</th>
-                  <th class="num">MAE médio<small style="display:block;font-weight:500;text-transform:none">notif. / UDH / 4 sem</small></th>
-                  <th class="num">WIS bruto<small style="display:block;font-weight:500;text-transform:none">menor é melhor</small></th>
-                  <th class="num">log-WIS<small style="display:block;font-weight:500;text-transform:none">escala log</small></th>
-                  <th>Papel no estudo</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>CatBoost local</strong> (<code>C0</code>)</td>
-                  <td class="num">4,66</td>
-                  <td class="num">3,69</td>
-                  <td class="num">0,197</td>
-                  <td>Âncora tabular (forte em anos moderados como 2023)</td>
-                </tr>
-                <tr>
-                  <td><strong>GRU + Grafo de Captação OSM/CNES</strong> (<code>G_GRAV_INFLOW</code>)</td>
-                  <td class="num">4,65</td>
-                  <td class="num">3,27</td>
-                  <td class="num">0,191</td>
-                  <td>Grafo direcionado fluxo residencial → serviço notificante</td>
-                </tr>
-                <tr class="linha-destaque">
-                  <td><strong>STGformer · Atenção Municipal</strong> (<code>T_GLOBAL</code>)</td>
-                  <td class="num"><strong>4,31</strong></td>
-                  <td class="num">3,87</td>
-                  <td class="num">0,200</td>
-                  <td>Menor erro pontual individual em Porto Alegre (2,22 em 2023 · 6,39 em 2024)</td>
-                </tr>
-                <tr>
-                  <td><strong>GNN v2 + Grafo Gravitacional + Binomial Negativa</strong> (<code>V2_GRAV_NB</code>)</td>
-                  <td class="num">4,88</td>
-                  <td class="num">3,01</td>
-                  <td class="num">0,210</td>
-                  <td>Calibração nativa do IC 80% (80,9% em 2023 · 82,9% em 2024 nas 5 capitais)</td>
-                </tr>
-                <tr>
-                  <td><strong>Ensemble Causal por Regime + Conformal Mondrian</strong> (<code>ENS_REGIME_MONDRIAN</code>)</td>
-                  <td class="num">4,37</td>
-                  <td class="num">2,73</td>
-                  <td class="num">0,193</td>
-                  <td>Supera <code>T_GLOBAL</code> em MAE, WIS e log-WIS nas 5 capitais (−35,1% largura IC 95%)</td>
-                </tr>
-                <tr class="linha-destaque">
-                  <td><strong>Ensemble Híbrido Probabilístico NB</strong> (<code>ENS_PROB_HYBRID</code>)</td>
-                  <td class="num">4,37</td>
-                  <td class="num"><strong>2,65</strong></td>
-                  <td class="num">0,223</td>
-                  <td>Menor WIS bruto em POA (−31,5% vs. <code>T_GLOBAL</code>) unindo ensemble + dispersão NB</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="nota-rodape-card">
-            Alvo intraurbano: soma das notificações registradas nos serviços da UDH nas 4 semanas seguintes (inclui registros posteriormente descartados; 122 UDHs ativas em 2023 e 129 em 2024 em POA).
-            Resultados extraídos de <code>vigiar-mestrado</code> (5 capitais: 52.499 pares ativos em 2023–2024; zero leitura de 2025–2026).
-          </p>
-        </section>
-
-        <section class="cartao-grande espaco-topo" id="sec-grafo-poa">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-            <div>
-              <h2 style="margin:0 0 4px">Visualização dos Grafos · Malha Viária (OSM) e Conexões entre UDHs de Porto Alegre</h2>
-              <p class="subtexto" style="margin:0">
-                Malha viária real do OpenStreetMap e matrizes de conectividade usadas nos modelos de grafos (235 UDHs modeladas). Clique ou busque uma UDH para inspecionar suas conexões.
-              </p>
-            </div>
-            <span class="tag turquesa" id="badge-grafo-arestas">1.880 arestas em POA</span>
-          </div>
-
-          <div class="grafo-controles">
-            <div class="chips" id="chips-grafo-tipo" role="group" aria-label="Tipo de grafo entre UDHs">
-              <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true">Captação OSM + CNES (W_grav_inflow)</button>
-              <button type="button" class="chip" data-grafo="grav" aria-pressed="false">Polos de Saúde (W_grav)</button>
-              <button type="button" class="chip" data-grafo="osm_road" aria-pressed="false">Viário Puro (W_osm_road)</button>
-              <button type="button" class="chip" data-grafo="geo" aria-pressed="false">Adjacência Geográfica</button>
-            </div>
-            <div class="chips" id="chips-grafo-camadas" role="group" aria-label="Camadas visuais do grafo">
-              <button type="button" class="chip" id="toggle-g-vias" aria-pressed="true">Malha viária (OSM)</button>
-              <button type="button" class="chip" id="toggle-g-bg" aria-pressed="true">Rede completa</button>
-              <button type="button" class="chip" id="toggle-g-polys" aria-pressed="true">Polígonos UDH</button>
-            </div>
-          </div>
-
-          <div class="mapa-layout">
-            <div class="mapa-stage">
-              <div class="mapa-svg-wrap" id="mapa-grafo-wrap"></div>
-              <div class="grafo-legenda">
-                <span class="grafo-leg-item"><span class="grafo-leg-linha" style="border-color:#475569"></span>Malha viária principal (OSM)</span>
-                <span class="grafo-leg-item"><span class="grafo-leg-linha" style="border-color:var(--turquesa)"></span>Entrada (envia sinal p/ esta UDH)</span>
-                <span class="grafo-leg-item"><span class="grafo-leg-linha" style="border-color:#df7724"></span>Saída (recebe sinal desta UDH)</span>
-                <span class="grafo-leg-item"><span class="grafo-leg-ponto" style="background:var(--botao)"></span>Tamanho do nó = massa CNES (pré-2024)</span>
-              </div>
-              <p class="nota-rodape-card" id="nota-grafo-desc">
-                Grafo direcionado de captação (<code>W_grav_inflow</code>): cada serviço notificante recebe sinal das 8 UDHs residenciais com maior fluxo estimado via rotas reais OSM e massa CNES pré-2024.
-              </p>
-            </div>
-
-            <div class="mapa-painel-dir">
-              <div>
-                <span style="display:block; font-size:11.5px; font-weight:650; color:var(--suave); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;">Polos de destaque em Porto Alegre</span>
-                <div class="grafo-atalhos" id="grafo-atalhos"></div>
-              </div>
-
-              <input type="search" class="busca-udh" id="busca-grafo-udh" placeholder="Buscar entre as 235 UDHs do grafo (ex.: Centro, Restinga, Cristo Redentor...)" aria-label="Buscar UDH no grafo">
-
-              <div class="udh-detalhe-card" id="grafo-detalhe">
-                <p class="udh-detalhe-nome" id="g-nome">Selecione uma UDH no grafo</p>
-                <p class="udh-detalhe-sub" id="g-sub">235 UDHs no painel de grafos · Porto Alegre</p>
-                <div class="udh-metricas-grid">
-                  <div class="udh-met"><span>Conexões de entrada</span><strong id="g-deg-in">—</strong></div>
-                  <div class="udh-met"><span>Conexões de saída</span><strong id="g-deg-out">—</strong></div>
-                  <div class="udh-met"><span>Massa CNES (pré-24)</span><strong id="g-massa">—</strong></div>
-                  <div class="udh-met"><span>Arestas no grafo POA</span><strong id="g-total-ar">—</strong></div>
-                </div>
-              </div>
-
-              <div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <strong style="font-size:12.5px; color:var(--tinta2);" id="titulo-lista-grafo">Conexões da UDH selecionada (clique para navegar)</strong>
-                  <span style="font-size:12px; color:var(--suave);" id="contagem-lista-grafo">—</span>
-                </div>
-                <div class="lista-udhs" id="lista-grafo-vizinhos"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="cartao-grande espaco-topo">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
             <div>
-              <h2 style="margin:0 0 4px">Base Territorial · Mapa de Porto Alegre — 335 UDHs</h2>
+              <h2 style="margin:0 0 4px">Mapa de Porto Alegre — 335 UDHs &amp; Grafos</h2>
               <p class="subtexto" style="margin:0">
-                Vulnerabilidade social (IPEA/AVS, ref. 2010) e 9.697 estabelecimentos CNES vinculados às UDHs (jul/2026; 9.808 no município) da iniciativa coletiva <strong>VIGIAR (MLab/UFRGS)</strong>. Clique ou busque uma região.
+                Conectividade em <strong>grafos (malha viária OSM + CNES)</strong>, vulnerabilidade (IPEA, ref. 2010) e rede CNES (jul/2026) sobre a base <strong>VIGIAR (MLab/UFRGS)</strong>.
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1699,44 +1561,117 @@ main.portal-main {
             </div>
           </div>
 
-          <div class="chips" id="chips-camada-mapa" role="group" aria-label="Indicador do mapa de UDHs">
-            <button type="button" class="chip" data-camada="ivs" aria-pressed="true">IVS · Vulnerabilidade Social</button>
+          <div class="chips" id="chips-camada-mapa" role="group" aria-label="Camada do mapa de UDHs">
+            <button type="button" class="chip" data-camada="grafos" aria-pressed="true">Grafos · Malha Viária &amp; UDHs</button>
+            <button type="button" class="chip" data-camada="ivs" aria-pressed="false">IVS · Vulnerabilidade Social</button>
             <button type="button" class="chip" data-camada="idhm" aria-pressed="false">IDHM · Desenvolvimento Humano</button>
             <button type="button" class="chip" data-camada="inc" aria-pressed="false">Renda per Capita (R$)</button>
             <button type="button" class="chip" data-camada="cnes" aria-pressed="false">Estabelecimentos CNES</button>
           </div>
 
+          <div class="grafo-subbarra" id="grafo-subbarra">
+            <div class="chips" id="chips-grafo-tipo" role="group" aria-label="Tipo de grafo entre UDHs">
+              <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true">Captação OSM + CNES</button>
+              <button type="button" class="chip" data-grafo="grav" aria-pressed="false">Polos de Saúde (W_grav)</button>
+              <button type="button" class="chip" data-grafo="osm_road" aria-pressed="false">Viário Puro (OSM)</button>
+              <button type="button" class="chip" data-grafo="geo" aria-pressed="false">Adjacência Geográfica</button>
+            </div>
+            <div class="chips" id="chips-grafo-camadas" role="group" aria-label="Camadas da visão em grafos">
+              <button type="button" class="chip" id="toggle-g-vias" aria-pressed="true">Malha viária (OSM)</button>
+              <button type="button" class="chip" id="toggle-g-bg" aria-pressed="true">Rede completa</button>
+            </div>
+          </div>
+
           <div class="mapa-layout">
             <div class="mapa-stage">
+              <div class="mapa-zoom-bar">
+                <span class="mapa-zoom-dica">Roda do mouse para zoom · arraste para mover · clique em uma UDH</span>
+                <div class="mapa-zoom-controles" role="group" aria-label="Controles de zoom do mapa">
+                  <button type="button" class="btn-zoom-mapa" id="btn-zoom-out" title="Reduzir zoom" aria-label="Reduzir zoom">−</button>
+                  <span class="mapa-zoom-nivel" id="mapa-zoom-nivel">1,0×</span>
+                  <button type="button" class="btn-zoom-mapa" id="btn-zoom-in" title="Ampliar zoom" aria-label="Ampliar zoom">+</button>
+                  <button type="button" class="btn-zoom-mapa" id="btn-zoom-reset" disabled>Restaurar</button>
+                </div>
+              </div>
+
               <div class="mapa-svg-wrap" id="mapa-udh-wrap"></div>
-              <div class="legenda-mapa">
+
+              <div class="legenda-mapa" id="legenda-coropletica" hidden>
                 <span id="legenda-min">—</span>
                 <div class="legenda-barra" id="legenda-barra"></div>
                 <span id="legenda-max">—</span>
               </div>
-              <p class="nota-rodape-card">
-                UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal <code>v44</code> abaixo.
+
+              <div class="legenda-grafo-box" id="legenda-grafo-box">
+                <p class="legenda-grafo-titulo">Legenda da visão em grafos</p>
+                <div class="legenda-grafo-grid">
+                  <div class="legenda-grafo-item">
+                    <span class="legenda-grafo-icone" aria-hidden="true">
+                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="8" x2="22" y2="8" stroke="#087f73" stroke-width="2.4" stroke-linecap="round"/><polygon points="26,8 19,4 19,12" fill="#087f73"/></svg>
+                    </span>
+                    <span><strong>Conexão de entrada (turquesa):</strong> UDHs que enviam sinal/fluxo para a UDH selecionada (espessura = peso).</span>
+                  </div>
+                  <div class="legenda-grafo-item">
+                    <span class="legenda-grafo-icone" aria-hidden="true">
+                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="8" x2="22" y2="8" stroke="#df7724" stroke-width="2.4" stroke-linecap="round"/><polygon points="26,8 19,4 19,12" fill="#df7724"/></svg>
+                    </span>
+                    <span><strong>Conexão de saída (laranja):</strong> UDHs que recebem sinal da UDH selecionada.</span>
+                  </div>
+                  <div class="legenda-grafo-item">
+                    <span class="legenda-grafo-icone" aria-hidden="true">
+                      <svg viewBox="0 0 28 16" width="28" height="16"><circle cx="14" cy="8" r="5.5" fill="#0c2140" stroke="#1eaf9d" stroke-width="2.2"/></svg>
+                    </span>
+                    <span><strong>Nó com anel turquesa:</strong> UDH selecionada. <strong>Nó roxo (⇄):</strong> conexão bidirecional.</span>
+                  </div>
+                  <div class="legenda-grafo-item">
+                    <span class="legenda-grafo-icone" aria-hidden="true">
+                      <svg viewBox="0 0 28 16" width="28" height="16"><circle cx="7" cy="8" r="2.6" fill="#1a56a0"/><circle cx="19" cy="8" r="5.2" fill="#1a56a0"/></svg>
+                    </span>
+                    <span><strong>Nós azuis (235 UDHs):</strong> tamanho proporcional à massa de atração CNES (pré-2024).</span>
+                  </div>
+                  <div class="legenda-grafo-item">
+                    <span class="legenda-grafo-icone" aria-hidden="true">
+                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="5" x2="26" y2="5" stroke="#475569" stroke-width="2"/><line x1="2" y1="11" x2="26" y2="11" stroke="#94a3b8" stroke-width="1"/></svg>
+                    </span>
+                    <span><strong>Malha viária (OSM):</strong> vias principais e secundárias usadas nas rotas reais entre UDHs.</span>
+                  </div>
+                  <div class="legenda-grafo-item">
+                    <span class="legenda-grafo-icone" aria-hidden="true">
+                      <svg viewBox="0 0 28 16" width="28" height="16"><rect x="2" y="3" width="10" height="10" rx="2" fill="#e3eaf3" stroke="#64748b" stroke-width="1"/><rect x="16" y="3" width="10" height="10" rx="2" fill="#f1f4f8" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 1.5"/></svg>
+                    </span>
+                    <span><strong>Polígonos:</strong> contínuo = 235 UDHs no grafo; tracejado = 100 UDHs fora do recorte de serviços.</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="nota-rodape-card" id="nota-mapa-rodape">
+                Grafo direcionado de captação (<code>W_grav_inflow</code>): cada serviço notificante recebe sinal das 8 UDHs residenciais com maior fluxo estimado via rotas reais OSM e massa CNES pré-2024.
               </p>
             </div>
 
             <div class="mapa-painel-dir">
-              <input type="search" class="busca-udh" id="busca-udh" placeholder="Buscar UDH de Porto Alegre (ex.: Restinga, Sarandi, Ilha, Lomba...)" aria-label="Buscar UDH por nome">
+              <div class="grafo-atalhos-wrap" id="grafo-atalhos-wrap">
+                <span style="display:block; font-size:11.5px; font-weight:650; color:var(--suave); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;">Polos de destaque em Porto Alegre</span>
+                <div class="grafo-atalhos" id="grafo-atalhos"></div>
+              </div>
+
+              <input type="search" class="busca-udh" id="busca-udh" placeholder="Buscar UDH de Porto Alegre (ex.: Centro, Restinga, Cristo Redentor, Sarandi...)" aria-label="Buscar UDH por nome">
 
               <div class="udh-detalhe-card" id="udh-detalhe">
                 <p class="udh-detalhe-nome" id="udh-nome">Selecione uma UDH no mapa</p>
                 <p class="udh-detalhe-sub" id="udh-sub">335 UDHs · Porto Alegre (IBGE 4314902)</p>
                 <div class="udh-metricas-grid">
-                  <div class="udh-met"><span>IVS (2010 · 0 a 1)</span><strong id="udh-ivs">—</strong></div>
-                  <div class="udh-met"><span>IDHM (2010 · 0 a 1)</span><strong id="udh-idhm">—</strong></div>
-                  <div class="udh-met"><span>Renda per capita (2010)</span><strong id="udh-inc">—</strong></div>
-                  <div class="udh-met"><span>CNES vinculados (jul/26)</span><strong id="udh-cnes">—</strong></div>
+                  <div class="udh-met"><span id="udh-lbl-1">Conexões de entrada</span><strong id="udh-val-1">—</strong></div>
+                  <div class="udh-met"><span id="udh-lbl-2">Conexões de saída</span><strong id="udh-val-2">—</strong></div>
+                  <div class="udh-met"><span id="udh-lbl-3">Massa CNES (pré-24)</span><strong id="udh-val-3">—</strong></div>
+                  <div class="udh-met"><span id="udh-lbl-4">Arestas no grafo POA</span><strong id="udh-val-4">—</strong></div>
                 </div>
               </div>
 
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <strong style="font-size:12.5px; color:var(--tinta2);" id="titulo-lista-udh">Ranking por indicador (clique para destacar)</strong>
-                  <span style="font-size:12px; color:var(--suave);" id="contagem-lista-udh">335 UDHs</span>
+                  <strong style="font-size:12.5px; color:var(--tinta2);" id="titulo-lista-udh">Conexões da UDH selecionada (clique para navegar)</strong>
+                  <span style="font-size:12px; color:var(--suave);" id="contagem-lista-udh">235 UDHs</span>
                 </div>
                 <div class="lista-udhs" id="lista-udhs"></div>
               </div>
@@ -1747,9 +1682,9 @@ main.portal-main {
         <section class="cartao-grande espaco-topo">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
-              <h2 style="margin:0 0 4px">Referência Municipal VIGIAR (Health Meeting) · Notificações 4 Semanas — POA (2024–2025)</h2>
+              <h2 style="margin:0 0 4px">VIGIAR · Notificações 4 Semanas — Porto Alegre (2024–2025)</h2>
               <p class="subtexto" style="margin:0">
-                104 semanas retrospectivas da configuração municipal congelada Poisson (<code>v44</code> · histórico + clima · soma t+1 a t+4 de todas as notificações por município de notificação).
+                104 semanas retrospectivas da referência municipal congelada Poisson (<code>v44</code> · histórico + clima · soma t+1 a t+4 de todas as notificações por município de notificação · Health Meeting).
               </p>
             </div>
             <div class="chips" style="margin:0" id="chips-vigiar-ano">
@@ -1760,7 +1695,7 @@ main.portal-main {
           </div>
 
           <div class="kpi-grid-4" style="margin:0 0 14px;" id="vigiar-kpis">
-            <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">MAE do Modelo (v44)</span><span class="kpi-valor turquesa" id="vk-mae">—</span><span class="kpi-detalhe" id="vk-mae-sub">Notificações / 4 sem</span></div>
+            <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">MAE do Modelo (v44)</span><span class="kpi-valor turquesa" id="vk-mae">—</span><span class="kpi-detalhe" id="vk-mae-sub">Notificações / 4 sem (cidade)</span></div>
             <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">MAE Persistência</span><span class="kpi-valor" id="vk-base">—</span><span class="kpi-detalhe">Baseline de 4 semanas</span></div>
             <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">Redução de Erro</span><span class="kpi-valor azul" id="vk-red">—</span><span class="kpi-detalhe">Ganho sobre persistência 4 sem</span></div>
             <div class="kpi-card" style="padding:12px 14px;"><span class="kpi-rotulo">Pico Observado (4 sem)</span><span class="kpi-valor" id="vk-pico">—</span><span class="kpi-detalhe" id="vk-wape">WAPE —</span></div>
@@ -1773,8 +1708,80 @@ main.portal-main {
           </div>
           <div class="area" id="chart-vigiar-poa"></div>
           <p class="nota-rodape-card">
-            Avaliação retrospectiva da rodada congelada <code>r20260913T164702_dbba0708</code> (VIGIAR Health Meeting · set/2026; anos 2024–2025 previamente explorados, independente dos experimentos do mestrado acima).
+            Avaliação retrospectiva da rodada congelada <code>r20260913T164702_dbba0708</code> (VIGIAR Health Meeting · set/2026; anos 2024–2025 previamente explorados).
             Unidade: todas as notificações por município de notificação (não equivale a incidência ou pessoas únicas). Janelas móveis de 4 semanas sobrepõem-se e não devem ser somadas como total anual.
+          </p>
+        </section>
+
+        <section class="cartao-grande espaco-topo">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0 0 4px">Modelagem Intraurbana em Grafos — Resultados em Porto Alegre (2023–2024)</h2>
+              <p class="subtexto" style="margin:0">
+                Dissertação de mestrado de <strong>Guilherme Malta</strong> (PPGC/INF-UFRGS · orientação Profa. Dra. Mariana Recamonde-Mendoza): previsão de notificações por UDH em 4 semanas (11.797 pares ativos em POA; purga causal de 34 dias; 2025–2026 vedados).
+              </p>
+            </div>
+            <span class="tag turquesa">235 UDHs no painel POA (1.373 em 5 cap.)</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tabela-dados">
+              <thead>
+                <tr>
+                  <th>Modelo / Família (Porto Alegre · 2023–2024)</th>
+                  <th class="num">MAE médio<small style="display:block;font-weight:500;text-transform:none">notif. / UDH / 4 sem</small></th>
+                  <th class="num">WIS bruto<small style="display:block;font-weight:500;text-transform:none">menor é melhor</small></th>
+                  <th class="num">log-WIS<small style="display:block;font-weight:500;text-transform:none">escala log</small></th>
+                  <th>Papel no estudo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CatBoost local</strong> (<code>C0</code>)</td>
+                  <td class="num">4,66</td>
+                  <td class="num">3,69</td>
+                  <td class="num">0,197</td>
+                  <td>Âncora tabular (forte em anos moderados)</td>
+                </tr>
+                <tr>
+                  <td><strong>GRU + Grafo de Captação OSM/CNES</strong> (<code>G_GRAV_INFLOW</code>)</td>
+                  <td class="num">4,65</td>
+                  <td class="num">3,27</td>
+                  <td class="num">0,191</td>
+                  <td>Fluxo residencial → serviço notificante via rotas OSM</td>
+                </tr>
+                <tr class="linha-destaque">
+                  <td><strong>STGformer · Atenção Municipal</strong> (<code>T_GLOBAL</code>)</td>
+                  <td class="num"><strong>4,31</strong></td>
+                  <td class="num">3,87</td>
+                  <td class="num">0,200</td>
+                  <td>Menor erro pontual individual em Porto Alegre</td>
+                </tr>
+                <tr>
+                  <td><strong>GNN v2 + Grafo Gravitacional + Binomial Negativa</strong> (<code>V2_GRAV_NB</code>)</td>
+                  <td class="num">4,88</td>
+                  <td class="num">3,01</td>
+                  <td class="num">0,210</td>
+                  <td>Calibração nativa do IC 80% (80,9% / 82,9% nas 5 capitais)</td>
+                </tr>
+                <tr>
+                  <td><strong>Ensemble por Regime + Conformal Mondrian</strong> (<code>ENS_REGIME_MONDRIAN</code>)</td>
+                  <td class="num">4,37</td>
+                  <td class="num">2,73</td>
+                  <td class="num">0,193</td>
+                  <td>Controla largura dos intervalos (−35,1% no IC 95% global)</td>
+                </tr>
+                <tr class="linha-destaque">
+                  <td><strong>Ensemble Híbrido Probabilístico NB</strong> (<code>ENS_PROB_HYBRID</code>)</td>
+                  <td class="num">4,37</td>
+                  <td class="num"><strong>2,65</strong></td>
+                  <td class="num">0,223</td>
+                  <td>Menor WIS bruto em POA (−31,5% vs. <code>T_GLOBAL</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="nota-rodape-card">
+            Sob controles estritos, grafos par-a-par isolados empatam com o controle local (a sincronização municipal já captura o sinal compartilhado); os ganhos consistentes surgem na atenção municipal (<code>T_GLOBAL</code>), na combinação multi-família por regime e na calibração de incerteza.
           </p>
         </section>
 
@@ -2045,8 +2052,8 @@ main.portal-main {
       sub: 'Módulo Silmara Barnabé (ENIAC 2026) · Priorização operacional multiescala em expansão para Porto Alegre'
     },
     'vigiar-territorio': {
-      titulo: 'Grafos Intraurbanos & Mapa das 335 UDHs de Porto Alegre (VIGIAR)',
-      sub: 'Módulo Guilherme Malta (PPGC / MLab · UFRGS) · Previsão em grafos por UDH (2023–24), base territorial e referência municipal v44'
+      titulo: 'VIGIAR · Mapa das 335 UDHs, Grafos & Série 4 Semanas — Porto Alegre',
+      sub: 'Módulo Guilherme Malta (PPGC / MLab · UFRGS) · Grafos intraurbanos, base territorial e referência municipal 2024–2025'
     },
     'roadmap-parceria': {
       titulo: 'Roadmap & Proposta de Parceria SMS-POA',
@@ -3118,13 +3125,16 @@ main.portal-main {
   });
 
   /* ======================================================================== */
-  /* MÓDULO 3: VIGIAR — MAPA 335 UDHS DE PORTO ALEGRE + SÉRIE 4 SEMANAS       */
+  /* MÓDULO 3: VIGIAR — MAPA UNIFICADO 335 UDHS + GRAFOS (OSM) + ZOOM/PAN     */
   /* ======================================================================== */
   var mapaUdhs = extra.mapa_udhs;
-  var camadaMapa = 'ivs';
+  var gpoa = extra.grafo_poa;
+  var camadaMapa = 'grafos';
   var udhSelecionadaId = null;
   var termoBuscaUdh = '';
   var elementosPolyUdh = {};
+  var udhPorId = {};
+  mapaUdhs.udhs.forEach(function (u) { udhPorId[u.id] = u; });
 
   var CONFIG_CAMADAS = {
     ivs: {
@@ -3181,6 +3191,25 @@ main.portal-main {
     }
   };
 
+  var META_GRAFOS = {
+    grav_inflow: {
+      nome: 'Captação OSM + CNES (W_grav_inflow)',
+      desc: 'Grafo direcionado de captação (W_grav_inflow): cada serviço notificante recebe sinal das 8 UDHs residenciais com maior fluxo estimado via rotas reais OSM e massa CNES pré-2024 (usado em G_GRAV_INFLOW).'
+    },
+    grav: {
+      nome: 'Polos de Saúde (W_grav)',
+      desc: 'Grafo gravitacional por polos de saúde (W_grav): cada UDH conecta-se aos 8 principais polos CNES ponderados pela distância real na malha viária OSM (usado em G_GRAV e V2_GRAV_NB).'
+    },
+    osm_road: {
+      nome: 'Viário Puro (W_osm_road)',
+      desc: 'Grafo viário puro (W_osm_road): conecta cada UDH aos vizinhos mais próximos pela distância real em quilômetros nas vias do OpenStreetMap (usado em G_OSM_ROAD).'
+    },
+    geo: {
+      nome: 'Adjacência Geográfica (graph_geo)',
+      desc: 'Grafo de adjacência geográfica (graph_geo): conecta UDHs espacialmente vizinhas por proximidade/fronteira territorial (usado no modelo G).'
+    }
+  };
+
   function interpolarCor(stops, t) {
     var seg = t * (stops.length - 1);
     var i = Math.min(stops.length - 2, Math.floor(seg));
@@ -3191,170 +3220,53 @@ main.portal-main {
       Math.round(c0[2] + (c1[2] - c0[2]) * f) + ')';
   }
 
-  function selecionarUdh(u) {
-    udhSelecionadaId = u.id;
-    document.getElementById('udh-nome').textContent = u.n;
-    document.getElementById('udh-sub').textContent = 'Código UDH ' + u.id + ' · Porto Alegre (RS)';
-    document.getElementById('udh-ivs').textContent = u.ivs == null ? '—' : formatoTresCasas.format(u.ivs);
-    document.getElementById('udh-idhm').textContent = u.idhm == null ? '—' : formatoTresCasas.format(u.idhm);
-    document.getElementById('udh-inc').textContent = u.inc == null ? '—' : formatoMoeda.format(u.inc);
-    document.getElementById('udh-cnes').textContent = formatoInteiro.format(u.cnes);
-
-    Object.keys(elementosPolyUdh).forEach(function (id) {
-      elementosPolyUdh[id].classList.toggle('ativa', id === u.id);
-    });
-    if (elementosPolyUdh[u.id] && elementosPolyUdh[u.id].parentNode) {
-      elementosPolyUdh[u.id].parentNode.appendChild(elementosPolyUdh[u.id]); // traz para frente
-    }
-    Array.prototype.slice.call(document.querySelectorAll('.udh-row-btn')).forEach(function (btn) {
-      btn.classList.toggle('ativa', btn.getAttribute('data-id') === u.id);
-    });
-  }
-
-  function atualizarCoresELegendaMapa() {
-    var cfg = CONFIG_CAMADAS[camadaMapa];
-    document.getElementById('legenda-min').textContent = cfg.minTxt;
-    document.getElementById('legenda-max').textContent = cfg.maxTxt;
-    document.getElementById('legenda-barra').style.background = cfg.gradiente;
-
-    var q = termoBuscaUdh.trim().toLowerCase();
-    mapaUdhs.udhs.forEach(function (u) {
-      var poly = elementosPolyUdh[u.id];
-      if (!poly) { return; }
-      poly.setAttribute('fill', cfg.cor(u[camadaMapa]));
-      var bate = !q || u.n.toLowerCase().indexOf(q) >= 0;
-      poly.classList.toggle('esmaecida', Boolean(q) && !bate);
-    });
-
-    // Atualiza lista filtrada e ordenada
-    var filtradas = mapaUdhs.udhs.filter(function (u) {
-      return !q || u.n.toLowerCase().indexOf(q) >= 0;
-    });
-    filtradas.sort(function (a, b) {
-      var va = a[camadaMapa] == null ? -1 : a[camadaMapa];
-      var vb = b[camadaMapa] == null ? -1 : b[camadaMapa];
-      return (va - vb) * cfg.ordem;
-    });
-    document.getElementById('contagem-lista-udh').textContent = filtradas.length + ' de ' + mapaUdhs.udhs.length + ' UDHs';
-    document.getElementById('titulo-lista-udh').textContent =
-      camadaMapa === 'ivs' ? 'Maior vulnerabilidade (IVS)' :
-      camadaMapa === 'idhm' ? 'Menor IDHM (prioridade social)' :
-      camadaMapa === 'inc' ? 'Menor renda per capita' : 'Maior concentração de unidades CNES';
-
-    var lista = document.getElementById('lista-udhs');
-    lista.textContent = '';
-    filtradas.slice(0, 60).forEach(function (u) {
-      var btn = elemento('button', 'udh-row-btn' + (u.id === udhSelecionadaId ? ' ativa' : ''));
-      btn.type = 'button';
-      btn.setAttribute('data-id', u.id);
-      btn.appendChild(elemento('span', '', u.n));
-      btn.appendChild(elemento('span', 'udh-row-val', cfg.fmt(u[camadaMapa])));
-      btn.addEventListener('click', function () { selecionarUdh(u); });
-      lista.appendChild(btn);
-    });
-  }
-
-  (function montarMapaUdh() {
+  (function montarMapaUnificadoPoa() {
     var wrap = document.getElementById('mapa-udh-wrap');
-    var svg = svgEl('svg', { viewBox: '0 0 ' + mapaUdhs.w + ' ' + mapaUdhs.h, role: 'img', 'aria-label': 'Mapa das 335 UDHs de Porto Alegre' }, wrap);
-    mapaUdhs.udhs.forEach(function (u) {
-      var p = svgEl('path', { d: u.d, 'class': 'udh-poly' }, svg);
-      var title = svgEl('title', {}, p);
-      title.textContent = u.n + ' · IVS: ' + (u.ivs != null ? formatoTresCasas.format(u.ivs) : '—') + ' · CNES: ' + u.cnes;
-      p.addEventListener('click', function () { selecionarUdh(u); });
-      p.addEventListener('mouseenter', function () { selecionarUdh(u); });
-      elementosPolyUdh[u.id] = p;
-    });
-
-    // Camadas
-    var chipsCamada = Array.prototype.slice.call(document.querySelectorAll('#chips-camada-mapa .chip'));
-    chipsCamada.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        camadaMapa = btn.getAttribute('data-camada');
-        chipsCamada.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
-        atualizarCoresELegendaMapa();
-      });
-    });
-
-    document.getElementById('busca-udh').addEventListener('input', function (ev) {
-      termoBuscaUdh = ev.target.value;
-      atualizarCoresELegendaMapa();
-    });
-
-    atualizarCoresELegendaMapa();
-    // Seleciona a UDH de maior IVS como exemplo inicial
-    var maisVuln = mapaUdhs.udhs.slice().sort(function (a, b) { return (b.ivs || 0) - (a.ivs || 0); })[0];
-    if (maisVuln) { selecionarUdh(maisVuln); }
-  })();
-
-  /* ======================================================================== */
-  /* VISUALIZAÇÃO DE GRAFOS + MALHA VIÁRIA (OSM) DE PORTO ALEGRE              */
-  /* ======================================================================== */
-  (function montarMapaGrafoPoa() {
-    var gpoa = extra.grafo_poa;
-    if (!gpoa) { return; }
-    var wrap = document.getElementById('mapa-grafo-wrap');
     if (!wrap) { return; }
-
-    var META_GRAFOS = {
-      grav_inflow: {
-        nome: 'Captação OSM + CNES (W_grav_inflow)',
-        desc: 'Grafo direcionado de captação (W_grav_inflow): cada serviço notificante recebe sinal das 8 UDHs residenciais com maior fluxo estimado via rotas reais OSM e massa CNES pré-2024 (usado em G_GRAV_INFLOW).'
-      },
-      grav: {
-        nome: 'Polos de Saúde (W_grav)',
-        desc: 'Grafo gravitacional por polos de saúde (W_grav): cada UDH conecta-se aos 8 principais polos CNES ponderados pela distância real na malha viária OSM (usado em G_GRAV e V2_GRAV_NB).'
-      },
-      osm_road: {
-        nome: 'Viário Puro (W_osm_road)',
-        desc: 'Grafo viário puro (W_osm_road): conecta cada UDH aos vizinhos mais próximos pela distância real em quilômetros nas vias do OpenStreetMap (usado em G_OSM_ROAD).'
-      },
-      geo: {
-        nome: 'Adjacência Geográfica (graph_geo)',
-        desc: 'Grafo de adjacência geográfica (graph_geo): conecta UDHs espacialmente vizinhas por proximidade/fronteira territorial (usado no modelo G).'
-      }
-    };
 
     var grafoAtivo = 'grav_inflow';
     var mostrarVias = true;
     var mostrarRedeBg = true;
-    var mostrarPolys = true;
     var noSelIdx = 0;
-    var termoBuscaG = '';
 
-    var nodes = gpoa.nodes;
-    var idParaIdx = {};
-    nodes.forEach(function (no, idx) { idParaIdx[no.id] = idx; });
-
-    // Precomputa adjacencias por tipo de grafo
-    var adjPorGrafo = {};
-    Object.keys(gpoa.graphs).forEach(function (chave) {
-      var arestas = gpoa.graphs[chave];
-      var inMap = nodes.map(function () { return []; });
-      var outMap = nodes.map(function () { return []; });
-      var pathParts = [];
-      for (var i = 0; i < arestas.length; i += 1) {
-        var e = arestas[i];
-        var s = e[0], d = e[1], w = e[2];
-        inMap[d].push({ idx: s, w: w });
-        outMap[s].push({ idx: d, w: w });
-        pathParts.push('M' + nodes[s].x + ' ' + nodes[s].y + 'L' + nodes[d].x + ' ' + nodes[d].y);
-      }
-      inMap.forEach(function (arr) { arr.sort(function (a, b) { return b.w - a.w; }); });
-      outMap.forEach(function (arr) { arr.sort(function (a, b) { return b.w - a.w; }); });
-      adjPorGrafo[chave] = {
-        arestas: arestas,
-        inMap: inMap,
-        outMap: outMap,
-        bgPath: pathParts.join('')
-      };
+    // Estruturas do grafo (235 UDHs modeladas)
+    var gNodes = gpoa ? gpoa.nodes : [];
+    var idParaGIdx = {};
+    var maxM = 1;
+    gNodes.forEach(function (no, idx) {
+      idParaGIdx[no.id] = idx;
+      if (no.m > maxM) { maxM = no.m; }
     });
 
-    // Monta SVG em camadas
+    var adjPorGrafo = {};
+    if (gpoa) {
+      Object.keys(gpoa.graphs).forEach(function (chave) {
+        var arestas = gpoa.graphs[chave];
+        var inMap = gNodes.map(function () { return []; });
+        var outMap = gNodes.map(function () { return []; });
+        var pathParts = [];
+        for (var i = 0; i < arestas.length; i += 1) {
+          var e = arestas[i];
+          var s = e[0], d = e[1], w = e[2];
+          inMap[d].push({ idx: s, w: w });
+          outMap[s].push({ idx: d, w: w });
+          pathParts.push('M' + gNodes[s].x + ' ' + gNodes[s].y + 'L' + gNodes[d].x + ' ' + gNodes[d].y);
+        }
+        inMap.forEach(function (arr) { arr.sort(function (a, b) { return b.w - a.w; }); });
+        outMap.forEach(function (arr) { arr.sort(function (a, b) { return b.w - a.w; }); });
+        adjPorGrafo[chave] = { arestas: arestas, inMap: inMap, outMap: outMap, bgPath: pathParts.join('') };
+      });
+    }
+
+    // Estado de Zoom & Pan (viewBox nativo 540x708)
+    var W0 = mapaUdhs.w, H0 = mapaUdhs.h;
+    var zoom = 1, vbX = 0, vbY = 0;
+    var MIN_ZOOM = 1, MAX_ZOOM = 8;
+
     var svg = svgEl('svg', {
-      viewBox: '0 0 ' + mapaUdhs.w + ' ' + mapaUdhs.h,
+      viewBox: '0 0 ' + W0 + ' ' + H0,
       role: 'img',
-      'aria-label': 'Grafo interativo de UDHs e malha viária OpenStreetMap de Porto Alegre'
+      'aria-label': 'Mapa interativo das 335 UDHs e grafos de Porto Alegre'
     }, wrap);
 
     var defs = svgEl('defs', {}, svg);
@@ -3365,86 +3277,259 @@ main.portal-main {
       }, defs);
       svgEl('path', { d: 'M0 1 L7 4 L0 7 z', fill: cor }, mk);
     }
-    criarSeta('grafo-seta-in', '#0d8d80');
+    criarSeta('grafo-seta-in', '#087f73');
     criarSeta('grafo-seta-out', '#df7724');
 
-    var gPolys = svgEl('g', { id: 'g-poa-polys' }, svg);
-    var gRoads = svgEl('g', { id: 'g-poa-roads' }, svg);
-    var gBgEdges = svgEl('g', { id: 'g-poa-edges-bg' }, svg);
-    var gFgEdges = svgEl('g', { id: 'g-poa-edges-fg' }, svg);
-    var gNodes = svgEl('g', { id: 'g-poa-nodes' }, svg);
+    var gPolys = svgEl('g', { id: 'udh-layer-polys' }, svg);
+    var gGrafo = svgEl('g', { id: 'udh-layer-grafo' }, svg);
+    var gRoads = svgEl('g', { id: 'g-poa-roads' }, gGrafo);
+    var gBgEdges = svgEl('g', { id: 'g-poa-edges-bg' }, gGrafo);
+    var gFgEdges = svgEl('g', { id: 'g-poa-edges-fg' }, gGrafo);
+    var gNodesLayer = svgEl('g', { id: 'g-poa-nodes' }, gGrafo);
 
-    // Poligonos das 335 UDHs
-    var polyPorIdx = {};
+    // 335 poligonos das UDHs
+    var arrastouRecentemente = false;
     mapaUdhs.udhs.forEach(function (u) {
-      var idx = idParaIdx[u.id];
-      var ehMod = idx !== undefined;
-      var p = svgEl('path', { d: u.d, 'class': 'grafo-poly-bg' + (ehMod ? ' modelada' : '') }, gPolys);
+      var gIdx = idParaGIdx[u.id];
+      var p = svgEl('path', { d: u.d, 'class': 'udh-poly' + (gIdx !== undefined ? ' modelada' : '') }, gPolys);
       var title = svgEl('title', {}, p);
-      title.textContent = u.n + (ehMod ? ' · No painel de grafos (CNES pré-24: ' + formatoDuasCasas.format(nodes[idx].m) + ')' : ' · Fora do recorte de 235 UDHs com histórico notificante');
-      if (ehMod) {
-        polyPorIdx[idx] = p;
-        p.addEventListener('click', function () { selecionarNoGrafo(idx); });
+      title.textContent = u.n + ' · IVS: ' + (u.ivs != null ? formatoTresCasas.format(u.ivs) : '—') + ' · CNES: ' + u.cnes;
+      p.addEventListener('click', function () {
+        if (arrastouRecentemente) { return; }
+        if (camadaMapa === 'grafos') {
+          if (gIdx !== undefined) {
+            selecionarNoGrafo(gIdx);
+          } else {
+            mostrarUdhForaDoGrafo(u);
+          }
+        } else {
+          selecionarUdhCoropletica(u);
+        }
+      });
+      elementosPolyUdh[u.id] = p;
+    });
+
+    // Malha viaria OSM + rede de fundo + 235 nos
+    var elViaSec = null, elViaMajor = null, elBgEdges = null;
+    var elNos = [], raiosBase = [];
+    if (gpoa) {
+      elViaSec = svgEl('path', { d: gpoa.roads_sec, 'class': 'grafo-via-sec', 'stroke-width': '0.65' }, gRoads);
+      elViaMajor = svgEl('path', { d: gpoa.roads_major, 'class': 'grafo-via-major', 'stroke-width': '1.25' }, gRoads);
+      elBgEdges = svgEl('path', { d: '', 'class': 'grafo-aresta-bg', 'stroke-width': '0.65' }, gBgEdges);
+      gNodes.forEach(function (no, idx) {
+        var r = 2.6 + (no.m / maxM) * 3.8;
+        raiosBase.push(r);
+        var c = svgEl('circle', { cx: no.x, cy: no.y, r: r.toFixed(2), 'class': 'grafo-no', 'stroke-width': '0.8' }, gNodesLayer);
+        var t = svgEl('title', {}, c);
+        t.textContent = no.n + ' · Massa CNES pré-24: ' + formatoDuasCasas.format(no.m);
+        c.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (arrastouRecentemente) { return; }
+          selecionarNoGrafo(idx);
+        });
+        elNos.push(c);
+      });
+    }
+
+    function fatorEscalaZoom() {
+      return 1 / Math.pow(zoom, 0.55);
+    }
+
+    function aplicarEscalaVisualZoom() {
+      var f = fatorEscalaZoom();
+      if (elViaSec) { elViaSec.setAttribute('stroke-width', (0.65 * f).toFixed(2)); }
+      if (elViaMajor) { elViaMajor.setAttribute('stroke-width', (1.25 * f).toFixed(2)); }
+      if (elBgEdges) { elBgEdges.setAttribute('stroke-width', (0.65 * f).toFixed(2)); }
+      elNos.forEach(function (c, i) {
+        var mult = c.classList.contains('ativo') ? 1.25 : 1;
+        c.setAttribute('r', (raiosBase[i] * f * mult).toFixed(2));
+        c.setAttribute('stroke-width', ((c.classList.contains('ativo') ? 2.2 : 0.85) * f).toFixed(2));
+      });
+      if (camadaMapa === 'grafos' && gpoa && noSelIdx >= 0) {
+        redesenharArestasFoco(noSelIdx);
       }
+    }
+
+    function aplicarViewBox() {
+      var vbW = W0 / zoom, vbH = H0 / zoom;
+      vbX = limitar(vbX, 0, Math.max(0, W0 - vbW));
+      vbY = limitar(vbY, 0, Math.max(0, H0 - vbH));
+      svg.setAttribute('viewBox', vbX.toFixed(2) + ' ' + vbY.toFixed(2) + ' ' + vbW.toFixed(2) + ' ' + vbH.toFixed(2));
+      document.getElementById('mapa-zoom-nivel').textContent = formatoUmaCasa.format(zoom) + '×';
+      document.getElementById('btn-zoom-out').disabled = zoom <= MIN_ZOOM + 0.01;
+      document.getElementById('btn-zoom-in').disabled = zoom >= MAX_ZOOM - 0.01;
+      document.getElementById('btn-zoom-reset').disabled = zoom <= MIN_ZOOM + 0.01 && vbX < 0.5 && vbY < 0.5;
+      aplicarEscalaVisualZoom();
+    }
+
+    function ajustarZoom(novoZoom, cxSvg, cySvg) {
+      var zAlvo = limitar(novoZoom, MIN_ZOOM, MAX_ZOOM);
+      var vbWAnt = W0 / zoom, vbHAnt = H0 / zoom;
+      var px = cxSvg !== undefined ? cxSvg : (vbX + vbWAnt / 2);
+      var py = cySvg !== undefined ? cySvg : (vbY + vbHAnt / 2);
+      var fracX = (px - vbX) / vbWAnt;
+      var fracY = (py - vbY) / vbHAnt;
+      zoom = zAlvo;
+      var vbWNovo = W0 / zoom, vbHNovo = H0 / zoom;
+      vbX = px - fracX * vbWNovo;
+      vbY = py - fracY * vbHNovo;
+      aplicarViewBox();
+    }
+
+    function resetarZoom() {
+      zoom = 1; vbX = 0; vbY = 0;
+      aplicarViewBox();
+    }
+
+    // Eventos de Zoom (botoes + roda do mouse) e Pan (arraste)
+    document.getElementById('btn-zoom-in').addEventListener('click', function () { ajustarZoom(zoom * 1.45); });
+    document.getElementById('btn-zoom-out').addEventListener('click', function () { ajustarZoom(zoom / 1.45); });
+    document.getElementById('btn-zoom-reset').addEventListener('click', resetarZoom);
+
+    wrap.addEventListener('wheel', function (ev) {
+      ev.preventDefault();
+      var rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) { return; }
+      var vbW = W0 / zoom, vbH = H0 / zoom;
+      var sx = vbX + ((ev.clientX - rect.left) / rect.width) * vbW;
+      var sy = vbY + ((ev.clientY - rect.top) / rect.height) * vbH;
+      var fator = ev.deltaY < 0 ? 1.25 : (1 / 1.25);
+      ajustarZoom(zoom * fator, sx, sy);
+    }, { passive: false });
+
+    var arrastando = false, inicioX = 0, inicioY = 0, inicioVbX = 0, inicioVbY = 0;
+    wrap.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') { return; }
+      arrastando = true;
+      arrastouRecentemente = false;
+      inicioX = ev.clientX;
+      inicioY = ev.clientY;
+      inicioVbX = vbX;
+      inicioVbY = vbY;
+      wrap.classList.add('arrastando');
+      if (wrap.setPointerCapture) { try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
     });
-
-    // Malha viaria OSM (secundaria + estrutural)
-    svgEl('path', { d: gpoa.roads_sec, 'class': 'grafo-via-sec' }, gRoads);
-    svgEl('path', { d: gpoa.roads_major, 'class': 'grafo-via-major' }, gRoads);
-
-    // Arestas de fundo (unico path super leve)
-    var elBgEdges = svgEl('path', { d: '', 'class': 'grafo-aresta-bg' }, gBgEdges);
-
-    // 235 nos do grafo
-    var elNos = [];
-    var maxM = Math.max.apply(null, nodes.map(function (n) { return n.m; })) || 1;
-    nodes.forEach(function (no, idx) {
-      var r = 2.6 + (no.m / maxM) * 3.8;
-      var c = svgEl('circle', { cx: no.x, cy: no.y, r: r.toFixed(1), 'class': 'grafo-no' }, gNodes);
-      var t = svgEl('title', {}, c);
-      t.textContent = no.n + ' · Massa CNES pré-24: ' + formatoDuasCasas.format(no.m);
-      c.addEventListener('click', function () { selecionarNoGrafo(idx); });
-      elNos.push(c);
+    wrap.addEventListener('pointermove', function (ev) {
+      if (!arrastando) { return; }
+      var dxPx = ev.clientX - inicioX;
+      var dyPx = ev.clientY - inicioY;
+      if (Math.hypot(dxPx, dyPx) > 4) { arrastouRecentemente = true; }
+      if (zoom <= 1.01) { return; }
+      var rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) { return; }
+      var vbW = W0 / zoom, vbH = H0 / zoom;
+      vbX = inicioVbX - (dxPx / rect.width) * vbW;
+      vbY = inicioVbY - (dyPx / rect.height) * vbH;
+      aplicarViewBox();
     });
+    function encerrarArrasto(ev) {
+      if (!arrastando) { return; }
+      arrastando = false;
+      wrap.classList.remove('arrastando');
+      if (ev && wrap.releasePointerCapture) { try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {} }
+      if (arrastouRecentemente) {
+        window.setTimeout(function () { arrastouRecentemente = false; }, 60);
+      }
+    }
+    wrap.addEventListener('pointerup', encerrarArrasto);
+    wrap.addEventListener('pointercancel', encerrarArrasto);
 
     function arcoCurvo(a, b, curva) {
+      var f = fatorEscalaZoom();
       var dx = b.x - a.x, dy = b.y - a.y;
       var dist = Math.hypot(dx, dy) || 1;
-      // Encurta ponta no destino para seta nao ficar escondida sob o circulo
-      var recuo = Math.min(6, dist * 0.25);
+      var recuo = Math.min(6.2 * f, dist * 0.25);
       var ex = b.x - (dx / dist) * recuo;
       var ey = b.y - (dy / dist) * recuo;
-      var mx = (a.x + ex) / 2 - (dy / dist) * Math.min(28, dist * curva);
-      var my = (a.y + ey) / 2 + (dx / dist) * Math.min(28, dist * curva);
+      var mx = (a.x + ex) / 2 - (dy / dist) * Math.min(26, dist * curva);
+      var my = (a.y + ey) / 2 + (dx / dist) * Math.min(26, dist * curva);
       return 'M' + a.x + ' ' + a.y + 'Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1);
     }
 
-    function atualizarCamadasVisuais() {
-      gRoads.style.display = mostrarVias ? '' : 'none';
-      gBgEdges.style.display = mostrarRedeBg ? '' : 'none';
-      gPolys.style.display = mostrarPolys ? '' : 'none';
+    function redesenharArestasFoco(idx) {
+      gFgEdges.textContent = '';
+      if (!gpoa || idx < 0) { return; }
+      var info = adjPorGrafo[grafoAtivo];
+      var no = gNodes[idx];
+      var ins = info.inMap[idx];
+      var outs = info.outMap[idx];
+      var f = fatorEscalaZoom();
+
+      outs.forEach(function (v) {
+        var sw = (1.1 + Math.min(2.5, v.w * 6.2)) * f;
+        svgEl('path', {
+          d: arcoCurvo(no, gNodes[v.idx], 0.14),
+          'class': 'grafo-aresta-out',
+          'stroke-width': sw.toFixed(2),
+          'stroke-opacity': (0.48 + Math.min(0.42, v.w * 1.4)).toFixed(2),
+          'marker-end': 'url(#grafo-seta-out)'
+        }, gFgEdges);
+      });
+      ins.forEach(function (v) {
+        var sw = (1.4 + Math.min(2.8, v.w * 7.2)) * f;
+        svgEl('path', {
+          d: arcoCurvo(gNodes[v.idx], no, -0.14),
+          'class': 'grafo-aresta-in',
+          'stroke-width': sw.toFixed(2),
+          'stroke-opacity': (0.66 + Math.min(0.34, v.w * 1.4)).toFixed(2),
+          'marker-end': 'url(#grafo-seta-in)'
+        }, gFgEdges);
+      });
     }
 
-    function renderizarListaVizinhos(idx) {
+    function setCardMetricas(l1, v1, l2, v2, l3, v3, l4, v4) {
+      document.getElementById('udh-lbl-1').textContent = l1;
+      document.getElementById('udh-val-1').textContent = v1;
+      document.getElementById('udh-lbl-2').textContent = l2;
+      document.getElementById('udh-val-2').textContent = v2;
+      document.getElementById('udh-lbl-3').textContent = l3;
+      document.getElementById('udh-val-3').textContent = v3;
+      document.getElementById('udh-lbl-4').textContent = l4;
+      document.getElementById('udh-val-4').textContent = v4;
+    }
+
+    function mostrarUdhForaDoGrafo(u) {
+      noSelIdx = -1;
+      udhSelecionadaId = u.id;
+      document.getElementById('udh-nome').textContent = u.n;
+      document.getElementById('udh-sub').textContent = 'UDH ' + u.id + ' · Fora do recorte de 235 UDHs com histórico notificante';
+      setCardMetricas(
+        'IVS (2010)', u.ivs == null ? '—' : formatoTresCasas.format(u.ivs),
+        'IDHM (2010)', u.idhm == null ? '—' : formatoTresCasas.format(u.idhm),
+        'CNES (jul/26)', formatoInteiro.format(u.cnes),
+        'Status no grafo', 'Sem nó'
+      );
+      gFgEdges.textContent = '';
+      Object.keys(elementosPolyUdh).forEach(function (id) {
+        elementosPolyUdh[id].classList.toggle('ativa', id === u.id);
+      });
+      elNos.forEach(function (c) {
+        c.classList.remove('ativo', 'viz-in', 'viz-out', 'viz-ambos', 'esmaecido');
+      });
+      aplicarEscalaVisualZoom();
+    }
+
+    function renderizarListaGrafo(idx) {
+      if (!gpoa) { return; }
       var info = adjPorGrafo[grafoAtivo];
-      var lista = document.getElementById('lista-grafo-vizinhos');
-      var q = termoBuscaG.trim().toLowerCase();
+      var lista = document.getElementById('lista-udhs');
+      var q = termoBuscaUdh.trim().toLowerCase();
       lista.textContent = '';
 
       if (q) {
-        var filtrados = nodes.map(function (no, i) { return { no: no, idx: i }; }).filter(function (it) {
+        var filtrados = gNodes.map(function (no, i) { return { no: no, idx: i }; }).filter(function (it) {
           return it.no.n.toLowerCase().indexOf(q) >= 0 || it.no.id.indexOf(q) >= 0;
         });
-        document.getElementById('titulo-lista-grafo').textContent = 'Resultado da busca nas 235 UDHs';
-        document.getElementById('contagem-lista-grafo').textContent = filtrados.length + ' UDHs';
-        filtrados.slice(0, 50).forEach(function (it) {
+        document.getElementById('titulo-lista-udh').textContent = 'Busca nas 235 UDHs do grafo';
+        document.getElementById('contagem-lista-udh').textContent = filtrados.length + ' UDHs';
+        filtrados.slice(0, 60).forEach(function (it) {
           var btn = elemento('button', 'udh-row-btn' + (it.idx === idx ? ' ativa' : ''));
           btn.type = 'button';
           btn.appendChild(elemento('span', '', it.no.n));
           btn.appendChild(elemento('span', 'udh-row-val', 'M ' + formatoDuasCasas.format(it.no.m)));
           btn.addEventListener('click', function () {
-            termoBuscaG = '';
-            document.getElementById('busca-grafo-udh').value = '';
+            termoBuscaUdh = '';
+            document.getElementById('busca-udh').value = '';
             selecionarNoGrafo(it.idx);
           });
           lista.appendChild(btn);
@@ -3452,33 +3537,26 @@ main.portal-main {
         return;
       }
 
+      if (idx < 0) {
+        document.getElementById('titulo-lista-udh').textContent = 'Selecione uma UDH modelada no mapa';
+        document.getElementById('contagem-lista-udh').textContent = '235 UDHs no grafo';
+        return;
+      }
+
       var ins = info.inMap[idx];
       var outs = info.outMap[idx];
-      var itens = [];
-      var inSet = {};
+      var inSet = {}, outSet = {}, itens = [];
       ins.forEach(function (v) { inSet[v.idx] = v.w; });
-      var outSet = {};
       outs.forEach(function (v) { outSet[v.idx] = v.w; });
-
       ins.forEach(function (v) {
         itens.push({ idx: v.idx, w: v.w, tipo: outSet[v.idx] !== undefined ? 'ambos' : 'in' });
       });
       outs.forEach(function (v) {
-        if (inSet[v.idx] === undefined) {
-          itens.push({ idx: v.idx, w: v.w, tipo: 'out' });
-        }
+        if (inSet[v.idx] === undefined) { itens.push({ idx: v.idx, w: v.w, tipo: 'out' }); }
       });
 
-      document.getElementById('titulo-lista-grafo').textContent = 'Conexões da UDH selecionada (clique para navegar)';
-      document.getElementById('contagem-lista-grafo').textContent = itens.length + ' vizinhos';
-
-      if (itens.length === 0) {
-        var vazio = elemento('div', 'nota-rodape-card', 'Nenhuma conexão registrada para esta UDH neste grafo.');
-        vazio.style.padding = '10px 12px';
-        vazio.style.margin = '0';
-        lista.appendChild(vazio);
-        return;
-      }
+      document.getElementById('titulo-lista-udh').textContent = 'Conexões da UDH selecionada (clique para navegar)';
+      document.getElementById('contagem-lista-udh').textContent = itens.length + ' vizinhos';
 
       itens.slice(0, 60).forEach(function (it) {
         var btn = elemento('button', 'udh-row-btn');
@@ -3487,7 +3565,7 @@ main.portal-main {
         var badge = elemento('span', 'grafo-dir-badge ' + it.tipo,
           it.tipo === 'ambos' ? '⇄' : (it.tipo === 'in' ? '→ entra' : 'sai →'));
         esq.appendChild(badge);
-        esq.appendChild(document.createTextNode(nodes[it.idx].n));
+        esq.appendChild(document.createTextNode(gNodes[it.idx].n));
         btn.appendChild(esq);
         btn.appendChild(elemento('span', 'udh-row-val', formatoUmaCasa.format(it.w * 100) + '%'));
         btn.addEventListener('click', function () { selecionarNoGrafo(it.idx); });
@@ -3496,137 +3574,210 @@ main.portal-main {
     }
 
     function selecionarNoGrafo(idx) {
+      if (!gpoa) { return; }
       noSelIdx = idx;
       var info = adjPorGrafo[grafoAtivo];
-      var no = nodes[idx];
+      var no = gNodes[idx];
+      udhSelecionadaId = no.id;
       var ins = info.inMap[idx];
       var outs = info.outMap[idx];
 
-      document.getElementById('g-nome').textContent = no.n;
-      document.getElementById('g-sub').textContent = 'UDH ' + no.id + ' · ' + META_GRAFOS[grafoAtivo].nome;
-      document.getElementById('g-deg-in').textContent = formatoInteiro.format(ins.length) + ' UDHs';
-      document.getElementById('g-deg-out').textContent = formatoInteiro.format(outs.length) + ' UDHs';
-      document.getElementById('g-massa').textContent = formatoDuasCasas.format(no.m);
-      document.getElementById('g-total-ar').textContent = formatoInteiro.format(info.arestas.length);
-      document.getElementById('badge-grafo-arestas').textContent = formatoInteiro.format(info.arestas.length) + ' arestas em POA';
-      document.getElementById('nota-grafo-desc').textContent = META_GRAFOS[grafoAtivo].desc;
+      document.getElementById('udh-nome').textContent = no.n;
+      document.getElementById('udh-sub').textContent = 'UDH ' + no.id + ' · ' + META_GRAFOS[grafoAtivo].nome;
+      setCardMetricas(
+        'Conexões de entrada', formatoInteiro.format(ins.length) + ' UDHs',
+        'Conexões de saída', formatoInteiro.format(outs.length) + ' UDHs',
+        'Massa CNES (pré-24)', formatoDuasCasas.format(no.m),
+        'Arestas no grafo POA', formatoInteiro.format(info.arestas.length)
+      );
+      document.getElementById('nota-mapa-rodape').textContent = META_GRAFOS[grafoAtivo].desc;
 
-      // Atualiza fundo do grafo ativo
-      elBgEdges.setAttribute('d', info.bgPath);
+      if (elBgEdges) { elBgEdges.setAttribute('d', info.bgPath); }
 
-      // Atualiza poligonos ativos
-      Object.keys(polyPorIdx).forEach(function (k) {
-        polyPorIdx[k].classList.toggle('ativa', Number(k) === idx);
+      Object.keys(elementosPolyUdh).forEach(function (id) {
+        elementosPolyUdh[id].classList.toggle('ativa', id === no.id);
       });
 
-      // Conjuntos de vizinhos
       var inMap = {}, outMap = {};
       ins.forEach(function (v) { inMap[v.idx] = true; });
       outs.forEach(function (v) { outMap[v.idx] = true; });
 
-      // Redesenha arestas em foco
-      gFgEdges.textContent = '';
-      // Primeiro saida (laranja), depois entrada (turquesa) por cima
-      outs.forEach(function (v) {
-        var sw = 1.1 + Math.min(2.6, v.w * 6.5);
-        svgEl('path', {
-          d: arcoCurvo(no, nodes[v.idx], 0.14),
-          'class': 'grafo-aresta-out',
-          'stroke-width': sw.toFixed(2),
-          'stroke-opacity': (0.45 + Math.min(0.45, v.w * 1.4)).toFixed(2),
-          'marker-end': 'url(#grafo-seta-out)'
-        }, gFgEdges);
-      });
-      ins.forEach(function (v) {
-        var sw = 1.4 + Math.min(3.0, v.w * 7.5);
-        svgEl('path', {
-          d: arcoCurvo(nodes[v.idx], no, -0.14),
-          'class': 'grafo-aresta-in',
-          'stroke-width': sw.toFixed(2),
-          'stroke-opacity': (0.62 + Math.min(0.38, v.w * 1.4)).toFixed(2),
-          'marker-end': 'url(#grafo-seta-in)'
-        }, gFgEdges);
-      });
-
-      // Destaca nos
       elNos.forEach(function (c, i) {
         c.classList.remove('ativo', 'viz-in', 'viz-out', 'viz-ambos', 'esmaecido');
-        if (i === idx) {
-          c.classList.add('ativo');
-        } else if (inMap[i] && outMap[i]) {
-          c.classList.add('viz-ambos');
-        } else if (inMap[i]) {
-          c.classList.add('viz-in');
-        } else if (outMap[i]) {
-          c.classList.add('viz-out');
-        } else {
-          c.classList.add('esmaecido');
-        }
+        if (i === idx) { c.classList.add('ativo'); }
+        else if (inMap[i] && outMap[i]) { c.classList.add('viz-ambos'); }
+        else if (inMap[i]) { c.classList.add('viz-in'); }
+        else if (outMap[i]) { c.classList.add('viz-out'); }
+        else { c.classList.add('esmaecido'); }
       });
-      // Traz no selecionado para frente
-      gNodes.appendChild(elNos[idx]);
+      gNodesLayer.appendChild(elNos[idx]);
 
-      renderizarListaVizinhos(idx);
+      aplicarEscalaVisualZoom();
+      renderizarListaGrafo(idx);
     }
 
-    // Atalhos de polos conhecidos de POA
+    function selecionarUdhCoropletica(u) {
+      udhSelecionadaId = u.id;
+      document.getElementById('udh-nome').textContent = u.n;
+      document.getElementById('udh-sub').textContent = 'Código UDH ' + u.id + ' · Porto Alegre (RS)';
+      setCardMetricas(
+        'IVS (2010 · 0 a 1)', u.ivs == null ? '—' : formatoTresCasas.format(u.ivs),
+        'IDHM (2010 · 0 a 1)', u.idhm == null ? '—' : formatoTresCasas.format(u.idhm),
+        'Renda per capita (2010)', u.inc == null ? '—' : formatoMoeda.format(u.inc),
+        'CNES vinculados (jul/26)', formatoInteiro.format(u.cnes)
+      );
+
+      Object.keys(elementosPolyUdh).forEach(function (id) {
+        elementosPolyUdh[id].classList.toggle('ativa', id === u.id);
+      });
+      if (elementosPolyUdh[u.id] && elementosPolyUdh[u.id].parentNode) {
+        elementosPolyUdh[u.id].parentNode.appendChild(elementosPolyUdh[u.id]);
+      }
+      Array.prototype.slice.call(document.querySelectorAll('#lista-udhs .udh-row-btn')).forEach(function (btn) {
+        btn.classList.toggle('ativa', btn.getAttribute('data-id') === u.id);
+      });
+    }
+
+    function atualizarModoMapa() {
+      var ehGrafo = camadaMapa === 'grafos';
+      document.getElementById('grafo-subbarra').hidden = !ehGrafo;
+      document.getElementById('legenda-grafo-box').hidden = !ehGrafo;
+      document.getElementById('legenda-coropletica').hidden = ehGrafo;
+      document.getElementById('grafo-atalhos-wrap').hidden = !ehGrafo;
+      gGrafo.style.display = ehGrafo ? '' : 'none';
+
+      if (ehGrafo) {
+        gRoads.style.display = mostrarVias ? '' : 'none';
+        gBgEdges.style.display = mostrarRedeBg ? '' : 'none';
+        mapaUdhs.udhs.forEach(function (u) {
+          var poly = elementosPolyUdh[u.id];
+          if (!poly) { return; }
+          poly.removeAttribute('fill');
+          poly.classList.add('modo-grafo');
+          poly.classList.remove('esmaecida');
+        });
+        if (udhSelecionadaId && idParaGIdx[udhSelecionadaId] !== undefined) {
+          selecionarNoGrafo(idParaGIdx[udhSelecionadaId]);
+        } else {
+          selecionarNoGrafo(noSelIdx >= 0 ? noSelIdx : 0);
+        }
+        return;
+      }
+
+      var cfg = CONFIG_CAMADAS[camadaMapa];
+      document.getElementById('legenda-min').textContent = cfg.minTxt;
+      document.getElementById('legenda-max').textContent = cfg.maxTxt;
+      document.getElementById('legenda-barra').style.background = cfg.gradiente;
+      document.getElementById('nota-mapa-rodape').textContent =
+        'UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal v44 abaixo.';
+
+      var q = termoBuscaUdh.trim().toLowerCase();
+      mapaUdhs.udhs.forEach(function (u) {
+        var poly = elementosPolyUdh[u.id];
+        if (!poly) { return; }
+        poly.classList.remove('modo-grafo');
+        poly.setAttribute('fill', cfg.cor(u[camadaMapa]));
+        var bate = !q || u.n.toLowerCase().indexOf(q) >= 0;
+        poly.classList.toggle('esmaecida', Boolean(q) && !bate);
+      });
+
+      var filtradas = mapaUdhs.udhs.filter(function (u) {
+        return !q || u.n.toLowerCase().indexOf(q) >= 0;
+      });
+      filtradas.sort(function (a, b) {
+        var va = a[camadaMapa] == null ? -1 : a[camadaMapa];
+        var vb = b[camadaMapa] == null ? -1 : b[camadaMapa];
+        return (va - vb) * cfg.ordem;
+      });
+      document.getElementById('contagem-lista-udh').textContent = filtradas.length + ' de ' + mapaUdhs.udhs.length + ' UDHs';
+      document.getElementById('titulo-lista-udh').textContent =
+        camadaMapa === 'ivs' ? 'Maior vulnerabilidade (IVS)' :
+        camadaMapa === 'idhm' ? 'Menor IDHM (prioridade social)' :
+        camadaMapa === 'inc' ? 'Menor renda per capita' : 'Maior concentração de unidades CNES';
+
+      var lista = document.getElementById('lista-udhs');
+      lista.textContent = '';
+      filtradas.slice(0, 60).forEach(function (u) {
+        var btn = elemento('button', 'udh-row-btn' + (u.id === udhSelecionadaId ? ' ativa' : ''));
+        btn.type = 'button';
+        btn.setAttribute('data-id', u.id);
+        btn.appendChild(elemento('span', '', u.n));
+        btn.appendChild(elemento('span', 'udh-row-val', cfg.fmt(u[camadaMapa])));
+        btn.addEventListener('click', function () { selecionarUdhCoropletica(u); });
+        lista.appendChild(btn);
+      });
+
+      var uAtiva = (udhSelecionadaId && udhPorId[udhSelecionadaId]) || filtradas[0] || mapaUdhs.udhs[0];
+      if (uAtiva) { selecionarUdhCoropletica(uAtiva); }
+    }
+
+    // Atalhos de polos em POA (modo grafos)
     var atalhosWrap = document.getElementById('grafo-atalhos');
     ['Centro Histórico', 'Cristo Redentor', 'Menino Deus', 'Restinga', 'Sarandi'].forEach(function (termo) {
-      var achado = -1;
-      var melhorM = -1;
-      nodes.forEach(function (no, i) {
+      var achado = -1, melhorM = -1;
+      gNodes.forEach(function (no, i) {
         if (no.n.toLowerCase().indexOf(termo.toLowerCase()) >= 0 && no.m > melhorM) {
-          melhorM = no.m;
-          achado = i;
+          melhorM = no.m; achado = i;
         }
       });
       if (achado >= 0) {
         var b = elemento('button', 'grafo-atalho', termo);
         b.type = 'button';
         b.addEventListener('click', function () {
-          termoBuscaG = '';
-          document.getElementById('busca-grafo-udh').value = '';
+          termoBuscaUdh = '';
+          document.getElementById('busca-udh').value = '';
           selecionarNoGrafo(achado);
         });
         atalhosWrap.appendChild(b);
       }
     });
 
-    // Eventos dos seletores de grafo
+    // Listeners das camadas principais
+    var chipsCamada = Array.prototype.slice.call(document.querySelectorAll('#chips-camada-mapa .chip'));
+    chipsCamada.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        camadaMapa = btn.getAttribute('data-camada');
+        chipsCamada.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
+        atualizarModoMapa();
+      });
+    });
+
+    // Listeners da sub-barra de grafos
     var chipsTipo = Array.prototype.slice.call(document.querySelectorAll('#chips-grafo-tipo .chip'));
     chipsTipo.forEach(function (btn) {
       btn.addEventListener('click', function () {
         grafoAtivo = btn.getAttribute('data-grafo');
         chipsTipo.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
-        selecionarNoGrafo(noSelIdx);
+        selecionarNoGrafo(noSelIdx >= 0 ? noSelIdx : 0);
       });
     });
-
     document.getElementById('toggle-g-vias').addEventListener('click', function () {
       mostrarVias = !mostrarVias;
       this.setAttribute('aria-pressed', mostrarVias ? 'true' : 'false');
-      atualizarCamadasVisuais();
+      gRoads.style.display = mostrarVias ? '' : 'none';
     });
     document.getElementById('toggle-g-bg').addEventListener('click', function () {
       mostrarRedeBg = !mostrarRedeBg;
       this.setAttribute('aria-pressed', mostrarRedeBg ? 'true' : 'false');
-      atualizarCamadasVisuais();
-    });
-    document.getElementById('toggle-g-polys').addEventListener('click', function () {
-      mostrarPolys = !mostrarPolys;
-      this.setAttribute('aria-pressed', mostrarPolys ? 'true' : 'false');
-      atualizarCamadasVisuais();
-    });
-    document.getElementById('busca-grafo-udh').addEventListener('input', function (ev) {
-      termoBuscaG = ev.target.value;
-      renderizarListaVizinhos(noSelIdx);
+      gBgEdges.style.display = mostrarRedeBg ? '' : 'none';
     });
 
-    atualizarCamadasVisuais();
-    // Inicia selecionado no maior polo CNES de POA (Centro Historico)
+    document.getElementById('busca-udh').addEventListener('input', function (ev) {
+      termoBuscaUdh = ev.target.value;
+      if (camadaMapa === 'grafos') {
+        renderizarListaGrafo(noSelIdx);
+      } else {
+        atualizarModoMapa();
+      }
+    });
+
+    // Inicia no maior polo CNES de POA (Centro Historico) na camada Grafos
     var idxInicial = 0, maiorMassa = -1;
-    nodes.forEach(function (no, i) { if (no.m > maiorMassa) { maiorMassa = no.m; idxInicial = i; } });
-    selecionarNoGrafo(idxInicial);
+    gNodes.forEach(function (no, i) { if (no.m > maiorMassa) { maiorMassa = no.m; idxInicial = i; } });
+    noSelIdx = idxInicial;
+    if (gNodes[idxInicial]) { udhSelecionadaId = gNodes[idxInicial].id; }
+    aplicarViewBox();
+    atualizarModoMapa();
   })();
 
   /* Série histórica VIGIAR Porto Alegre (104 semanas 2024-2025) */
