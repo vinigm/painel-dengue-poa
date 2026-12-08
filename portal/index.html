@@ -807,6 +807,22 @@ main.portal-main {
 .udh-row-val { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--turquesa); flex: none; }
 
 /* ---------- Camada de Grafos & Malha Viária no Mapa de UDHs ---------- */
+.mapa-barra-topo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.mapa-barra-topo .chips { margin: 0; }
+.chip-overlay-grafo {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-weight: 650; border-color: var(--turquesa-linha); background: var(--turquesa-bg); color: var(--turquesa);
+}
+.chip-overlay-grafo:hover { border-color: var(--turquesa); }
+.chip-overlay-grafo[aria-pressed="true"] {
+  background: var(--turquesa); border-color: var(--turquesa); color: #ffffff;
+}
+.chip-overlay-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85;
+}
 .grafo-subbarra {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
   padding: 9px 12px; margin: -4px 0 12px;
@@ -814,35 +830,51 @@ main.portal-main {
 }
 .grafo-subbarra[hidden] { display: none; }
 .grafo-subbarra .chips { margin: 0; }
-.udh-poly.modo-grafo { fill: #f1f4f8; stroke: rgba(100, 116, 139, .32); stroke-dasharray: 2.2 2; cursor: pointer; }
-.udh-poly.modo-grafo.modelada { fill: #e3eaf3; stroke: rgba(71, 85, 105, .34); stroke-dasharray: none; }
-.udh-poly.modo-grafo.modelada:hover { fill: #d4e2f4; }
-.udh-poly.modo-grafo.ativa { fill: rgba(30, 175, 157, .22); stroke: var(--turquesa); stroke-dasharray: none; }
-:root[data-theme="dark"] .udh-poly.modo-grafo { fill: #151c29; stroke: rgba(148, 163, 184, .2); }
-:root[data-theme="dark"] .udh-poly.modo-grafo.modelada { fill: #202b3e; stroke: rgba(148, 163, 184, .28); }
-:root[data-theme="dark"] .udh-poly.modo-grafo.modelada:hover { fill: #293852; }
-:root[data-theme="dark"] .udh-poly.modo-grafo.ativa { fill: rgba(44, 201, 182, .22); stroke: var(--turquesa-vivo); }
+.udh-poly.com-grafo { opacity: .42; }
+.udh-poly.com-grafo.modelada { opacity: .72; }
+.udh-poly.com-grafo.ativa { opacity: .94; }
 
-.grafo-via-sec { fill: none; stroke: #94a3b8; opacity: .48; pointer-events: none; }
-.grafo-via-major { fill: none; stroke: #475569; opacity: .76; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-:root[data-theme="dark"] .grafo-via-sec { stroke: #64748b; opacity: .36; }
-:root[data-theme="dark"] .grafo-via-major { stroke: #94a3b8; opacity: .68; }
+.grafo-via-sec { fill: none; stroke: #334155; opacity: .36; pointer-events: none; }
+.grafo-via-major { fill: none; stroke: #1e293b; opacity: .68; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+:root[data-theme="dark"] .grafo-via-sec { stroke: #94a3b8; opacity: .32; }
+:root[data-theme="dark"] .grafo-via-major { stroke: #e2e8f0; opacity: .65; }
 
-.grafo-aresta-bg { fill: none; stroke: var(--botao); opacity: .14; pointer-events: none; }
-:root[data-theme="dark"] .grafo-aresta-bg { stroke: #60a5fa; opacity: .16; }
-.grafo-aresta-in { fill: none; stroke: var(--turquesa); stroke-linecap: round; pointer-events: none; }
-.grafo-aresta-out { fill: none; stroke: #df7724; stroke-linecap: round; pointer-events: none; }
+.grafo-aresta-bg { fill: none; stroke: #0f172a; opacity: .14; pointer-events: none; }
+:root[data-theme="dark"] .grafo-aresta-bg { stroke: #93c5fd; opacity: .16; }
+.grafo-aresta-halo { fill: none; stroke: rgba(255,255,255,.85); stroke-linecap: round; pointer-events: none; }
+:root[data-theme="dark"] .grafo-aresta-halo { stroke: rgba(15,20,29,.82); }
+.grafo-aresta-in { fill: none; stroke: #007a6e; stroke-linecap: round; pointer-events: none; }
+.grafo-aresta-out { fill: none; stroke: #d95d10; stroke-linecap: round; pointer-events: none; }
 :root[data-theme="dark"] .grafo-aresta-in { stroke: var(--turquesa-vivo); }
-:root[data-theme="dark"] .grafo-aresta-out { stroke: #ee9650; }
+:root[data-theme="dark"] .grafo-aresta-out { stroke: #fb923c; }
 
-.grafo-no { fill: var(--botao); stroke: #ffffff; opacity: .82; cursor: pointer; transition: opacity .12s ease; }
-:root[data-theme="dark"] .grafo-no { stroke: #0f141d; }
-.grafo-no.esmaecido { opacity: .24; }
-.grafo-no.viz-in { fill: var(--turquesa); opacity: 1; }
-.grafo-no.viz-out { fill: #df7724; opacity: 1; }
+.grafo-no { fill: #153f75; stroke: #ffffff; opacity: .88; cursor: pointer; transition: opacity .12s ease; }
+:root[data-theme="dark"] .grafo-no { fill: #60a5fa; stroke: #0f141d; }
+.grafo-no.esmaecido { opacity: .32; }
+.grafo-no.viz-in { fill: #007a6e; opacity: 1; }
+.grafo-no.viz-out { fill: #d95d10; opacity: 1; }
 .grafo-no.viz-ambos { fill: #7652b0; opacity: 1; }
-.grafo-no.ativo { fill: #0c2140; stroke: var(--turquesa-vivo); opacity: 1; }
+.grafo-no.ativo { fill: #0c2140; stroke: #1eaf9d; opacity: 1; }
+:root[data-theme="dark"] .grafo-no.viz-in { fill: var(--turquesa-vivo); }
+:root[data-theme="dark"] .grafo-no.viz-out { fill: #fb923c; }
 :root[data-theme="dark"] .grafo-no.ativo { fill: #ffffff; stroke: var(--turquesa-vivo); }
+
+.udh-grafo-resumo {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--linha);
+}
+.udh-grafo-resumo[hidden] { display: none; }
+.udh-grafo-resumo-titulo {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--turquesa); margin: 0 0 6px;
+}
+.udh-grafo-mini-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.udh-grafo-mini {
+  background: var(--painel); border: 1px solid var(--turquesa-linha); border-radius: 8px; padding: 6px 8px;
+}
+.udh-grafo-mini span { display: block; font-size: 10px; color: var(--suave); font-weight: 600; text-transform: uppercase; }
+.udh-grafo-mini strong { display: block; font-size: 14px; font-weight: 700; color: var(--tinta); font-variant-numeric: tabular-nums; margin-top: 1px; }
 
 .legenda-grafo-box {
   margin-top: 10px; padding: 11px 13px;
@@ -1561,22 +1593,27 @@ main.portal-main {
             </div>
           </div>
 
-          <div class="chips" id="chips-camada-mapa" role="group" aria-label="Camada do mapa de UDHs">
-            <button type="button" class="chip" data-camada="grafos" aria-pressed="true">Grafos · Malha Viária &amp; UDHs</button>
-            <button type="button" class="chip" data-camada="ivs" aria-pressed="false">IVS · Vulnerabilidade Social</button>
-            <button type="button" class="chip" data-camada="idhm" aria-pressed="false">IDHM · Desenvolvimento Humano</button>
-            <button type="button" class="chip" data-camada="inc" aria-pressed="false">Renda per Capita (R$)</button>
-            <button type="button" class="chip" data-camada="cnes" aria-pressed="false">Estabelecimentos CNES</button>
+          <div class="mapa-barra-topo">
+            <div class="chips" id="chips-camada-mapa" role="group" aria-label="Indicador do mapa de UDHs">
+              <button type="button" class="chip" data-camada="ivs" aria-pressed="true">IVS · Vulnerabilidade Social</button>
+              <button type="button" class="chip" data-camada="idhm" aria-pressed="false">IDHM · Desenvolvimento Humano</button>
+              <button type="button" class="chip" data-camada="inc" aria-pressed="false">Renda per Capita (R$)</button>
+              <button type="button" class="chip" data-camada="cnes" aria-pressed="false">Estabelecimentos CNES</button>
+            </div>
+            <button type="button" class="chip chip-overlay-grafo" id="toggle-sobrepor-grafo" aria-pressed="false">
+              <span class="chip-overlay-dot" aria-hidden="true"></span>
+              Sobrepor Grafos &amp; Malha Viária
+            </button>
           </div>
 
-          <div class="grafo-subbarra" id="grafo-subbarra">
+          <div class="grafo-subbarra" id="grafo-subbarra" hidden>
             <div class="chips" id="chips-grafo-tipo" role="group" aria-label="Tipo de grafo entre UDHs">
               <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true">Captação OSM + CNES</button>
               <button type="button" class="chip" data-grafo="grav" aria-pressed="false">Polos de Saúde (W_grav)</button>
               <button type="button" class="chip" data-grafo="osm_road" aria-pressed="false">Viário Puro (OSM)</button>
               <button type="button" class="chip" data-grafo="geo" aria-pressed="false">Adjacência Geográfica</button>
             </div>
-            <div class="chips" id="chips-grafo-camadas" role="group" aria-label="Camadas da visão em grafos">
+            <div class="chips" id="chips-grafo-camadas" role="group" aria-label="Camadas da sobreposição em grafos">
               <button type="button" class="chip" id="toggle-g-vias" aria-pressed="true">Malha viária (OSM)</button>
               <button type="button" class="chip" id="toggle-g-bg" aria-pressed="true">Rede completa</button>
             </div>
@@ -1596,24 +1633,24 @@ main.portal-main {
 
               <div class="mapa-svg-wrap" id="mapa-udh-wrap"></div>
 
-              <div class="legenda-mapa" id="legenda-coropletica" hidden>
+              <div class="legenda-mapa" id="legenda-coropletica">
                 <span id="legenda-min">—</span>
                 <div class="legenda-barra" id="legenda-barra"></div>
                 <span id="legenda-max">—</span>
               </div>
 
-              <div class="legenda-grafo-box" id="legenda-grafo-box">
-                <p class="legenda-grafo-titulo">Legenda da visão em grafos</p>
+              <div class="legenda-grafo-box" id="legenda-grafo-box" hidden>
+                <p class="legenda-grafo-titulo">Legenda da sobreposição em grafos</p>
                 <div class="legenda-grafo-grid">
                   <div class="legenda-grafo-item">
                     <span class="legenda-grafo-icone" aria-hidden="true">
-                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="8" x2="22" y2="8" stroke="#087f73" stroke-width="2.4" stroke-linecap="round"/><polygon points="26,8 19,4 19,12" fill="#087f73"/></svg>
+                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="8" x2="22" y2="8" stroke="#007a6e" stroke-width="2.4" stroke-linecap="round"/><polygon points="26,8 19,4 19,12" fill="#007a6e"/></svg>
                     </span>
                     <span><strong>Conexão de entrada (turquesa):</strong> UDHs que enviam sinal/fluxo para a UDH selecionada (espessura = peso).</span>
                   </div>
                   <div class="legenda-grafo-item">
                     <span class="legenda-grafo-icone" aria-hidden="true">
-                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="8" x2="22" y2="8" stroke="#df7724" stroke-width="2.4" stroke-linecap="round"/><polygon points="26,8 19,4 19,12" fill="#df7724"/></svg>
+                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="8" x2="22" y2="8" stroke="#d95d10" stroke-width="2.4" stroke-linecap="round"/><polygon points="26,8 19,4 19,12" fill="#d95d10"/></svg>
                     </span>
                     <span><strong>Conexão de saída (laranja):</strong> UDHs que recebem sinal da UDH selecionada.</span>
                   </div>
@@ -1625,53 +1662,61 @@ main.portal-main {
                   </div>
                   <div class="legenda-grafo-item">
                     <span class="legenda-grafo-icone" aria-hidden="true">
-                      <svg viewBox="0 0 28 16" width="28" height="16"><circle cx="7" cy="8" r="2.6" fill="#1a56a0"/><circle cx="19" cy="8" r="5.2" fill="#1a56a0"/></svg>
+                      <svg viewBox="0 0 28 16" width="28" height="16"><circle cx="7" cy="8" r="2.6" fill="#153f75"/><circle cx="19" cy="8" r="5.2" fill="#153f75"/></svg>
                     </span>
                     <span><strong>Nós azuis (235 UDHs):</strong> tamanho proporcional à massa de atração CNES (pré-2024).</span>
                   </div>
                   <div class="legenda-grafo-item">
                     <span class="legenda-grafo-icone" aria-hidden="true">
-                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="5" x2="26" y2="5" stroke="#475569" stroke-width="2"/><line x1="2" y1="11" x2="26" y2="11" stroke="#94a3b8" stroke-width="1"/></svg>
+                      <svg viewBox="0 0 28 16" width="28" height="16"><line x1="2" y1="5" x2="26" y2="5" stroke="#1e293b" stroke-width="2"/><line x1="2" y1="11" x2="26" y2="11" stroke="#64748b" stroke-width="1"/></svg>
                     </span>
                     <span><strong>Malha viária (OSM):</strong> vias principais e secundárias usadas nas rotas reais entre UDHs.</span>
                   </div>
                   <div class="legenda-grafo-item">
                     <span class="legenda-grafo-icone" aria-hidden="true">
-                      <svg viewBox="0 0 28 16" width="28" height="16"><rect x="2" y="3" width="10" height="10" rx="2" fill="#e3eaf3" stroke="#64748b" stroke-width="1"/><rect x="16" y="3" width="10" height="10" rx="2" fill="#f1f4f8" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 1.5"/></svg>
+                      <svg viewBox="0 0 28 16" width="28" height="16"><rect x="2" y="3" width="10" height="10" rx="2" fill="#eb8c3b" opacity="0.78" stroke="#475569" stroke-width="0.8"/><rect x="16" y="3" width="10" height="10" rx="2" fill="#eb8c3b" opacity="0.32" stroke="#94a3b8" stroke-width="0.8"/></svg>
                     </span>
-                    <span><strong>Polígonos:</strong> contínuo = 235 UDHs no grafo; tracejado = 100 UDHs fora do recorte de serviços.</span>
+                    <span><strong>Opacidade do fundo:</strong> mais nítido = 235 UDHs no grafo; suavizado = 100 UDHs fora do recorte de serviços.</span>
                   </div>
                 </div>
               </div>
 
               <p class="nota-rodape-card" id="nota-mapa-rodape">
-                Grafo direcionado de captação (<code>W_grav_inflow</code>): cada serviço notificante recebe sinal das 8 UDHs residenciais com maior fluxo estimado via rotas reais OSM e massa CNES pré-2024.
+                UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal <code>v44</code> abaixo.
               </p>
             </div>
 
             <div class="mapa-painel-dir">
-              <div class="grafo-atalhos-wrap" id="grafo-atalhos-wrap">
-                <span style="display:block; font-size:11.5px; font-weight:650; color:var(--suave); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;">Polos de destaque em Porto Alegre</span>
+              <div class="grafo-atalhos-wrap" id="grafo-atalhos-wrap" hidden>
+                <span style="display:block; font-size:11.5px; font-weight:650; color:var(--suave); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;">Polos de destaque no grafo (POA)</span>
                 <div class="grafo-atalhos" id="grafo-atalhos"></div>
               </div>
 
-              <input type="search" class="busca-udh" id="busca-udh" placeholder="Buscar UDH de Porto Alegre (ex.: Centro, Restinga, Cristo Redentor, Sarandi...)" aria-label="Buscar UDH por nome">
+              <input type="search" class="busca-udh" id="busca-udh" placeholder="Buscar UDH de Porto Alegre (ex.: Restinga, Sarandi, Ilha, Lomba...)" aria-label="Buscar UDH por nome">
 
               <div class="udh-detalhe-card" id="udh-detalhe">
                 <p class="udh-detalhe-nome" id="udh-nome">Selecione uma UDH no mapa</p>
                 <p class="udh-detalhe-sub" id="udh-sub">335 UDHs · Porto Alegre (IBGE 4314902)</p>
                 <div class="udh-metricas-grid">
-                  <div class="udh-met"><span id="udh-lbl-1">Conexões de entrada</span><strong id="udh-val-1">—</strong></div>
-                  <div class="udh-met"><span id="udh-lbl-2">Conexões de saída</span><strong id="udh-val-2">—</strong></div>
-                  <div class="udh-met"><span id="udh-lbl-3">Massa CNES (pré-24)</span><strong id="udh-val-3">—</strong></div>
-                  <div class="udh-met"><span id="udh-lbl-4">Arestas no grafo POA</span><strong id="udh-val-4">—</strong></div>
+                  <div class="udh-met"><span>IVS (2010 · 0 a 1)</span><strong id="udh-val-1">—</strong></div>
+                  <div class="udh-met"><span>IDHM (2010 · 0 a 1)</span><strong id="udh-val-2">—</strong></div>
+                  <div class="udh-met"><span>Renda per capita (2010)</span><strong id="udh-val-3">—</strong></div>
+                  <div class="udh-met"><span>CNES vinculados (jul/26)</span><strong id="udh-val-4">—</strong></div>
+                </div>
+                <div class="udh-grafo-resumo" id="udh-grafo-resumo" hidden>
+                  <p class="udh-grafo-resumo-titulo" id="udh-grafo-resumo-titulo">Conexões no grafo ativo</p>
+                  <div class="udh-grafo-mini-grid">
+                    <div class="udh-grafo-mini"><span>Entrada</span><strong id="udh-g-in">—</strong></div>
+                    <div class="udh-grafo-mini"><span>Saída</span><strong id="udh-g-out">—</strong></div>
+                    <div class="udh-grafo-mini"><span>Massa CNES</span><strong id="udh-g-massa">—</strong></div>
+                  </div>
                 </div>
               </div>
 
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <strong style="font-size:12.5px; color:var(--tinta2);" id="titulo-lista-udh">Conexões da UDH selecionada (clique para navegar)</strong>
-                  <span style="font-size:12px; color:var(--suave);" id="contagem-lista-udh">235 UDHs</span>
+                  <strong style="font-size:12.5px; color:var(--tinta2);" id="titulo-lista-udh">Maior vulnerabilidade (IVS)</strong>
+                  <span style="font-size:12px; color:var(--suave);" id="contagem-lista-udh">335 de 335 UDHs</span>
                 </div>
                 <div class="lista-udhs" id="lista-udhs"></div>
               </div>
@@ -3129,7 +3174,8 @@ main.portal-main {
   /* ======================================================================== */
   var mapaUdhs = extra.mapa_udhs;
   var gpoa = extra.grafo_poa;
-  var camadaMapa = 'grafos';
+  var camadaMapa = 'ivs';
+  var sobreporGrafo = false;
   var udhSelecionadaId = null;
   var termoBuscaUdh = '';
   var elementosPolyUdh = {};
@@ -3277,8 +3323,8 @@ main.portal-main {
       }, defs);
       svgEl('path', { d: 'M0 1 L7 4 L0 7 z', fill: cor }, mk);
     }
-    criarSeta('grafo-seta-in', '#087f73');
-    criarSeta('grafo-seta-out', '#df7724');
+    criarSeta('grafo-seta-in', '#007a6e');
+    criarSeta('grafo-seta-out', '#d95d10');
 
     var gPolys = svgEl('g', { id: 'udh-layer-polys' }, svg);
     var gGrafo = svgEl('g', { id: 'udh-layer-grafo' }, svg);
@@ -3296,15 +3342,7 @@ main.portal-main {
       title.textContent = u.n + ' · IVS: ' + (u.ivs != null ? formatoTresCasas.format(u.ivs) : '—') + ' · CNES: ' + u.cnes;
       p.addEventListener('click', function () {
         if (arrastouRecentemente) { return; }
-        if (camadaMapa === 'grafos') {
-          if (gIdx !== undefined) {
-            selecionarNoGrafo(gIdx);
-          } else {
-            mostrarUdhForaDoGrafo(u);
-          }
-        } else {
-          selecionarUdhCoropletica(u);
-        }
+        selecionarUdh(u);
       });
       elementosPolyUdh[u.id] = p;
     });
@@ -3319,13 +3357,13 @@ main.portal-main {
       gNodes.forEach(function (no, idx) {
         var r = 2.6 + (no.m / maxM) * 3.8;
         raiosBase.push(r);
-        var c = svgEl('circle', { cx: no.x, cy: no.y, r: r.toFixed(2), 'class': 'grafo-no', 'stroke-width': '0.8' }, gNodesLayer);
+        var c = svgEl('circle', { cx: no.x, cy: no.y, r: r.toFixed(2), 'class': 'grafo-no', 'stroke-width': '0.85' }, gNodesLayer);
         var t = svgEl('title', {}, c);
         t.textContent = no.n + ' · Massa CNES pré-24: ' + formatoDuasCasas.format(no.m);
         c.addEventListener('click', function (ev) {
           ev.stopPropagation();
           if (arrastouRecentemente) { return; }
-          selecionarNoGrafo(idx);
+          if (udhPorId[no.id]) { selecionarUdh(udhPorId[no.id]); }
         });
         elNos.push(c);
       });
@@ -3343,9 +3381,9 @@ main.portal-main {
       elNos.forEach(function (c, i) {
         var mult = c.classList.contains('ativo') ? 1.25 : 1;
         c.setAttribute('r', (raiosBase[i] * f * mult).toFixed(2));
-        c.setAttribute('stroke-width', ((c.classList.contains('ativo') ? 2.2 : 0.85) * f).toFixed(2));
+        c.setAttribute('stroke-width', ((c.classList.contains('ativo') ? 2.2 : 0.9) * f).toFixed(2));
       });
-      if (camadaMapa === 'grafos' && gpoa && noSelIdx >= 0) {
+      if (sobreporGrafo && gpoa && noSelIdx >= 0) {
         redesenharArestasFoco(noSelIdx);
       }
     }
@@ -3381,7 +3419,6 @@ main.portal-main {
       aplicarViewBox();
     }
 
-    // Eventos de Zoom (botoes + roda do mouse) e Pan (arraste)
     document.getElementById('btn-zoom-in').addEventListener('click', function () { ajustarZoom(zoom * 1.45); });
     document.getElementById('btn-zoom-out').addEventListener('click', function () { ajustarZoom(zoom / 1.45); });
     document.getElementById('btn-zoom-reset').addEventListener('click', resetarZoom);
@@ -3438,7 +3475,7 @@ main.portal-main {
       var f = fatorEscalaZoom();
       var dx = b.x - a.x, dy = b.y - a.y;
       var dist = Math.hypot(dx, dy) || 1;
-      var recuo = Math.min(6.2 * f, dist * 0.25);
+      var recuo = Math.min(6.4 * f, dist * 0.25);
       var ex = b.x - (dx / dist) * recuo;
       var ey = b.y - (dy / dist) * recuo;
       var mx = (a.x + ex) / 2 - (dy / dist) * Math.min(26, dist * curva);
@@ -3456,147 +3493,62 @@ main.portal-main {
       var f = fatorEscalaZoom();
 
       outs.forEach(function (v) {
-        var sw = (1.1 + Math.min(2.5, v.w * 6.2)) * f;
+        var dPath = arcoCurvo(no, gNodes[v.idx], 0.14);
+        var sw = (1.2 + Math.min(2.4, v.w * 6.0)) * f;
+        svgEl('path', { d: dPath, 'class': 'grafo-aresta-halo', 'stroke-width': (sw + 1.5 * f).toFixed(2) }, gFgEdges);
         svgEl('path', {
-          d: arcoCurvo(no, gNodes[v.idx], 0.14),
+          d: dPath,
           'class': 'grafo-aresta-out',
           'stroke-width': sw.toFixed(2),
-          'stroke-opacity': (0.48 + Math.min(0.42, v.w * 1.4)).toFixed(2),
+          'stroke-opacity': (0.62 + Math.min(0.35, v.w * 1.3)).toFixed(2),
           'marker-end': 'url(#grafo-seta-out)'
         }, gFgEdges);
       });
       ins.forEach(function (v) {
-        var sw = (1.4 + Math.min(2.8, v.w * 7.2)) * f;
+        var dPath = arcoCurvo(gNodes[v.idx], no, -0.14);
+        var sw = (1.5 + Math.min(2.7, v.w * 7.0)) * f;
+        svgEl('path', { d: dPath, 'class': 'grafo-aresta-halo', 'stroke-width': (sw + 1.6 * f).toFixed(2) }, gFgEdges);
         svgEl('path', {
-          d: arcoCurvo(gNodes[v.idx], no, -0.14),
+          d: dPath,
           'class': 'grafo-aresta-in',
           'stroke-width': sw.toFixed(2),
-          'stroke-opacity': (0.66 + Math.min(0.34, v.w * 1.4)).toFixed(2),
+          'stroke-opacity': (0.76 + Math.min(0.24, v.w * 1.2)).toFixed(2),
           'marker-end': 'url(#grafo-seta-in)'
         }, gFgEdges);
       });
     }
 
-    function setCardMetricas(l1, v1, l2, v2, l3, v3, l4, v4) {
-      document.getElementById('udh-lbl-1').textContent = l1;
-      document.getElementById('udh-val-1').textContent = v1;
-      document.getElementById('udh-lbl-2').textContent = l2;
-      document.getElementById('udh-val-2').textContent = v2;
-      document.getElementById('udh-lbl-3').textContent = l3;
-      document.getElementById('udh-val-3').textContent = v3;
-      document.getElementById('udh-lbl-4').textContent = l4;
-      document.getElementById('udh-val-4').textContent = v4;
-    }
+    function atualizarSobreposicaoGrafoParaUdh(u) {
+      var resumoEl = document.getElementById('udh-grafo-resumo');
+      resumoEl.hidden = !sobreporGrafo;
+      if (!sobreporGrafo || !gpoa) { return; }
 
-    function mostrarUdhForaDoGrafo(u) {
-      noSelIdx = -1;
-      udhSelecionadaId = u.id;
-      document.getElementById('udh-nome').textContent = u.n;
-      document.getElementById('udh-sub').textContent = 'UDH ' + u.id + ' · Fora do recorte de 235 UDHs com histórico notificante';
-      setCardMetricas(
-        'IVS (2010)', u.ivs == null ? '—' : formatoTresCasas.format(u.ivs),
-        'IDHM (2010)', u.idhm == null ? '—' : formatoTresCasas.format(u.idhm),
-        'CNES (jul/26)', formatoInteiro.format(u.cnes),
-        'Status no grafo', 'Sem nó'
-      );
-      gFgEdges.textContent = '';
-      Object.keys(elementosPolyUdh).forEach(function (id) {
-        elementosPolyUdh[id].classList.toggle('ativa', id === u.id);
-      });
-      elNos.forEach(function (c) {
-        c.classList.remove('ativo', 'viz-in', 'viz-out', 'viz-ambos', 'esmaecido');
-      });
-      aplicarEscalaVisualZoom();
-    }
-
-    function renderizarListaGrafo(idx) {
-      if (!gpoa) { return; }
       var info = adjPorGrafo[grafoAtivo];
-      var lista = document.getElementById('lista-udhs');
-      var q = termoBuscaUdh.trim().toLowerCase();
-      lista.textContent = '';
-
-      if (q) {
-        var filtrados = gNodes.map(function (no, i) { return { no: no, idx: i }; }).filter(function (it) {
-          return it.no.n.toLowerCase().indexOf(q) >= 0 || it.no.id.indexOf(q) >= 0;
-        });
-        document.getElementById('titulo-lista-udh').textContent = 'Busca nas 235 UDHs do grafo';
-        document.getElementById('contagem-lista-udh').textContent = filtrados.length + ' UDHs';
-        filtrados.slice(0, 60).forEach(function (it) {
-          var btn = elemento('button', 'udh-row-btn' + (it.idx === idx ? ' ativa' : ''));
-          btn.type = 'button';
-          btn.appendChild(elemento('span', '', it.no.n));
-          btn.appendChild(elemento('span', 'udh-row-val', 'M ' + formatoDuasCasas.format(it.no.m)));
-          btn.addEventListener('click', function () {
-            termoBuscaUdh = '';
-            document.getElementById('busca-udh').value = '';
-            selecionarNoGrafo(it.idx);
-          });
-          lista.appendChild(btn);
-        });
-        return;
-      }
-
-      if (idx < 0) {
-        document.getElementById('titulo-lista-udh').textContent = 'Selecione uma UDH modelada no mapa';
-        document.getElementById('contagem-lista-udh').textContent = '235 UDHs no grafo';
-        return;
-      }
-
-      var ins = info.inMap[idx];
-      var outs = info.outMap[idx];
-      var inSet = {}, outSet = {}, itens = [];
-      ins.forEach(function (v) { inSet[v.idx] = v.w; });
-      outs.forEach(function (v) { outSet[v.idx] = v.w; });
-      ins.forEach(function (v) {
-        itens.push({ idx: v.idx, w: v.w, tipo: outSet[v.idx] !== undefined ? 'ambos' : 'in' });
-      });
-      outs.forEach(function (v) {
-        if (inSet[v.idx] === undefined) { itens.push({ idx: v.idx, w: v.w, tipo: 'out' }); }
-      });
-
-      document.getElementById('titulo-lista-udh').textContent = 'Conexões da UDH selecionada (clique para navegar)';
-      document.getElementById('contagem-lista-udh').textContent = itens.length + ' vizinhos';
-
-      itens.slice(0, 60).forEach(function (it) {
-        var btn = elemento('button', 'udh-row-btn');
-        btn.type = 'button';
-        var esq = elemento('span', '');
-        var badge = elemento('span', 'grafo-dir-badge ' + it.tipo,
-          it.tipo === 'ambos' ? '⇄' : (it.tipo === 'in' ? '→ entra' : 'sai →'));
-        esq.appendChild(badge);
-        esq.appendChild(document.createTextNode(gNodes[it.idx].n));
-        btn.appendChild(esq);
-        btn.appendChild(elemento('span', 'udh-row-val', formatoUmaCasa.format(it.w * 100) + '%'));
-        btn.addEventListener('click', function () { selecionarNoGrafo(it.idx); });
-        lista.appendChild(btn);
-      });
-    }
-
-    function selecionarNoGrafo(idx) {
-      if (!gpoa) { return; }
-      noSelIdx = idx;
-      var info = adjPorGrafo[grafoAtivo];
-      var no = gNodes[idx];
-      udhSelecionadaId = no.id;
-      var ins = info.inMap[idx];
-      var outs = info.outMap[idx];
-
-      document.getElementById('udh-nome').textContent = no.n;
-      document.getElementById('udh-sub').textContent = 'UDH ' + no.id + ' · ' + META_GRAFOS[grafoAtivo].nome;
-      setCardMetricas(
-        'Conexões de entrada', formatoInteiro.format(ins.length) + ' UDHs',
-        'Conexões de saída', formatoInteiro.format(outs.length) + ' UDHs',
-        'Massa CNES (pré-24)', formatoDuasCasas.format(no.m),
-        'Arestas no grafo POA', formatoInteiro.format(info.arestas.length)
-      );
-      document.getElementById('nota-mapa-rodape').textContent = META_GRAFOS[grafoAtivo].desc;
-
       if (elBgEdges) { elBgEdges.setAttribute('d', info.bgPath); }
 
-      Object.keys(elementosPolyUdh).forEach(function (id) {
-        elementosPolyUdh[id].classList.toggle('ativa', id === no.id);
-      });
+      var idx = u && idParaGIdx[u.id] !== undefined ? idParaGIdx[u.id] : -1;
+      noSelIdx = idx;
+
+      if (idx < 0) {
+        document.getElementById('udh-grafo-resumo-titulo').textContent = 'Fora do recorte de 235 UDHs do grafo';
+        document.getElementById('udh-g-in').textContent = '—';
+        document.getElementById('udh-g-out').textContent = '—';
+        document.getElementById('udh-g-massa').textContent = '—';
+        gFgEdges.textContent = '';
+        elNos.forEach(function (c) {
+          c.classList.remove('ativo', 'viz-in', 'viz-out', 'viz-ambos', 'esmaecido');
+        });
+        aplicarEscalaVisualZoom();
+        return;
+      }
+
+      var no = gNodes[idx];
+      var ins = info.inMap[idx];
+      var outs = info.outMap[idx];
+      document.getElementById('udh-grafo-resumo-titulo').textContent = META_GRAFOS[grafoAtivo].nome + ' · ' + formatoInteiro.format(info.arestas.length) + ' arestas em POA';
+      document.getElementById('udh-g-in').textContent = formatoInteiro.format(ins.length) + ' UDHs';
+      document.getElementById('udh-g-out').textContent = formatoInteiro.format(outs.length) + ' UDHs';
+      document.getElementById('udh-g-massa').textContent = formatoDuasCasas.format(no.m);
 
       var inMap = {}, outMap = {};
       ins.forEach(function (v) { inMap[v.idx] = true; });
@@ -3611,75 +3563,50 @@ main.portal-main {
         else { c.classList.add('esmaecido'); }
       });
       gNodesLayer.appendChild(elNos[idx]);
-
       aplicarEscalaVisualZoom();
-      renderizarListaGrafo(idx);
     }
 
-    function selecionarUdhCoropletica(u) {
-      udhSelecionadaId = u.id;
-      document.getElementById('udh-nome').textContent = u.n;
-      document.getElementById('udh-sub').textContent = 'Código UDH ' + u.id + ' · Porto Alegre (RS)';
-      setCardMetricas(
-        'IVS (2010 · 0 a 1)', u.ivs == null ? '—' : formatoTresCasas.format(u.ivs),
-        'IDHM (2010 · 0 a 1)', u.idhm == null ? '—' : formatoTresCasas.format(u.idhm),
-        'Renda per capita (2010)', u.inc == null ? '—' : formatoMoeda.format(u.inc),
-        'CNES vinculados (jul/26)', formatoInteiro.format(u.cnes)
-      );
+    function renderizarListaLateral() {
+      var cfg = CONFIG_CAMADAS[camadaMapa];
+      var lista = document.getElementById('lista-udhs');
+      var q = termoBuscaUdh.trim().toLowerCase();
+      lista.textContent = '';
 
-      Object.keys(elementosPolyUdh).forEach(function (id) {
-        elementosPolyUdh[id].classList.toggle('ativa', id === u.id);
-      });
-      if (elementosPolyUdh[u.id] && elementosPolyUdh[u.id].parentNode) {
-        elementosPolyUdh[u.id].parentNode.appendChild(elementosPolyUdh[u.id]);
-      }
-      Array.prototype.slice.call(document.querySelectorAll('#lista-udhs .udh-row-btn')).forEach(function (btn) {
-        btn.classList.toggle('ativa', btn.getAttribute('data-id') === u.id);
-      });
-    }
-
-    function atualizarModoMapa() {
-      var ehGrafo = camadaMapa === 'grafos';
-      document.getElementById('grafo-subbarra').hidden = !ehGrafo;
-      document.getElementById('legenda-grafo-box').hidden = !ehGrafo;
-      document.getElementById('legenda-coropletica').hidden = ehGrafo;
-      document.getElementById('grafo-atalhos-wrap').hidden = !ehGrafo;
-      gGrafo.style.display = ehGrafo ? '' : 'none';
-
-      if (ehGrafo) {
-        gRoads.style.display = mostrarVias ? '' : 'none';
-        gBgEdges.style.display = mostrarRedeBg ? '' : 'none';
-        mapaUdhs.udhs.forEach(function (u) {
-          var poly = elementosPolyUdh[u.id];
-          if (!poly) { return; }
-          poly.removeAttribute('fill');
-          poly.classList.add('modo-grafo');
-          poly.classList.remove('esmaecida');
+      if (sobreporGrafo && gpoa && !q && noSelIdx >= 0) {
+        var info = adjPorGrafo[grafoAtivo];
+        var ins = info.inMap[noSelIdx];
+        var outs = info.outMap[noSelIdx];
+        var inSet = {}, outSet = {}, itens = [];
+        ins.forEach(function (v) { inSet[v.idx] = v.w; });
+        outs.forEach(function (v) { outSet[v.idx] = v.w; });
+        ins.forEach(function (v) {
+          itens.push({ idx: v.idx, w: v.w, tipo: outSet[v.idx] !== undefined ? 'ambos' : 'in' });
         });
-        if (udhSelecionadaId && idParaGIdx[udhSelecionadaId] !== undefined) {
-          selecionarNoGrafo(idParaGIdx[udhSelecionadaId]);
-        } else {
-          selecionarNoGrafo(noSelIdx >= 0 ? noSelIdx : 0);
-        }
+        outs.forEach(function (v) {
+          if (inSet[v.idx] === undefined) { itens.push({ idx: v.idx, w: v.w, tipo: 'out' }); }
+        });
+
+        document.getElementById('titulo-lista-udh').textContent = 'Conexões da UDH no grafo (clique para navegar)';
+        document.getElementById('contagem-lista-udh').textContent = itens.length + ' vizinhos';
+
+        itens.slice(0, 60).forEach(function (it) {
+          var btn = elemento('button', 'udh-row-btn');
+          btn.type = 'button';
+          var esq = elemento('span', '');
+          var badge = elemento('span', 'grafo-dir-badge ' + it.tipo,
+            it.tipo === 'ambos' ? '⇄' : (it.tipo === 'in' ? '→ entra' : 'sai →'));
+          esq.appendChild(badge);
+          esq.appendChild(document.createTextNode(gNodes[it.idx].n));
+          btn.appendChild(esq);
+          btn.appendChild(elemento('span', 'udh-row-val', formatoUmaCasa.format(it.w * 100) + '%'));
+          btn.addEventListener('click', function () {
+            var uAlvo = udhPorId[gNodes[it.idx].id];
+            if (uAlvo) { selecionarUdh(uAlvo); }
+          });
+          lista.appendChild(btn);
+        });
         return;
       }
-
-      var cfg = CONFIG_CAMADAS[camadaMapa];
-      document.getElementById('legenda-min').textContent = cfg.minTxt;
-      document.getElementById('legenda-max').textContent = cfg.maxTxt;
-      document.getElementById('legenda-barra').style.background = cfg.gradiente;
-      document.getElementById('nota-mapa-rodape').textContent =
-        'UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal v44 abaixo.';
-
-      var q = termoBuscaUdh.trim().toLowerCase();
-      mapaUdhs.udhs.forEach(function (u) {
-        var poly = elementosPolyUdh[u.id];
-        if (!poly) { return; }
-        poly.classList.remove('modo-grafo');
-        poly.setAttribute('fill', cfg.cor(u[camadaMapa]));
-        var bate = !q || u.n.toLowerCase().indexOf(q) >= 0;
-        poly.classList.toggle('esmaecida', Boolean(q) && !bate);
-      });
 
       var filtradas = mapaUdhs.udhs.filter(function (u) {
         return !q || u.n.toLowerCase().indexOf(q) >= 0;
@@ -3695,23 +3622,77 @@ main.portal-main {
         camadaMapa === 'idhm' ? 'Menor IDHM (prioridade social)' :
         camadaMapa === 'inc' ? 'Menor renda per capita' : 'Maior concentração de unidades CNES';
 
-      var lista = document.getElementById('lista-udhs');
-      lista.textContent = '';
       filtradas.slice(0, 60).forEach(function (u) {
         var btn = elemento('button', 'udh-row-btn' + (u.id === udhSelecionadaId ? ' ativa' : ''));
         btn.type = 'button';
         btn.setAttribute('data-id', u.id);
         btn.appendChild(elemento('span', '', u.n));
         btn.appendChild(elemento('span', 'udh-row-val', cfg.fmt(u[camadaMapa])));
-        btn.addEventListener('click', function () { selecionarUdhCoropletica(u); });
+        btn.addEventListener('click', function () {
+          if (q && sobreporGrafo) {
+            termoBuscaUdh = '';
+            document.getElementById('busca-udh').value = '';
+          }
+          selecionarUdh(u);
+        });
         lista.appendChild(btn);
       });
-
-      var uAtiva = (udhSelecionadaId && udhPorId[udhSelecionadaId]) || filtradas[0] || mapaUdhs.udhs[0];
-      if (uAtiva) { selecionarUdhCoropletica(uAtiva); }
     }
 
-    // Atalhos de polos em POA (modo grafos)
+    function selecionarUdh(u) {
+      udhSelecionadaId = u.id;
+      document.getElementById('udh-nome').textContent = u.n;
+      document.getElementById('udh-sub').textContent = 'Código UDH ' + u.id + ' · Porto Alegre (RS)';
+      document.getElementById('udh-val-1').textContent = u.ivs == null ? '—' : formatoTresCasas.format(u.ivs);
+      document.getElementById('udh-val-2').textContent = u.idhm == null ? '—' : formatoTresCasas.format(u.idhm);
+      document.getElementById('udh-val-3').textContent = u.inc == null ? '—' : formatoMoeda.format(u.inc);
+      document.getElementById('udh-val-4').textContent = formatoInteiro.format(u.cnes);
+
+      Object.keys(elementosPolyUdh).forEach(function (id) {
+        elementosPolyUdh[id].classList.toggle('ativa', id === u.id);
+      });
+      if (elementosPolyUdh[u.id] && elementosPolyUdh[u.id].parentNode) {
+        elementosPolyUdh[u.id].parentNode.appendChild(elementosPolyUdh[u.id]);
+      }
+
+      atualizarSobreposicaoGrafoParaUdh(u);
+      renderizarListaLateral();
+    }
+
+    function atualizarMapa() {
+      var cfg = CONFIG_CAMADAS[camadaMapa];
+      document.getElementById('legenda-min').textContent = cfg.minTxt;
+      document.getElementById('legenda-max').textContent = cfg.maxTxt;
+      document.getElementById('legenda-barra').style.background = cfg.gradiente;
+
+      document.getElementById('grafo-subbarra').hidden = !sobreporGrafo;
+      document.getElementById('legenda-grafo-box').hidden = !sobreporGrafo;
+      document.getElementById('grafo-atalhos-wrap').hidden = !sobreporGrafo;
+      gGrafo.style.display = sobreporGrafo ? '' : 'none';
+      if (sobreporGrafo) {
+        gRoads.style.display = mostrarVias ? '' : 'none';
+        gBgEdges.style.display = mostrarRedeBg ? '' : 'none';
+      }
+
+      document.getElementById('nota-mapa-rodape').textContent = sobreporGrafo
+        ? META_GRAFOS[grafoAtivo].desc
+        : 'UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal v44 abaixo.';
+
+      var q = termoBuscaUdh.trim().toLowerCase();
+      mapaUdhs.udhs.forEach(function (u) {
+        var poly = elementosPolyUdh[u.id];
+        if (!poly) { return; }
+        poly.setAttribute('fill', cfg.cor(u[camadaMapa]));
+        poly.classList.toggle('com-grafo', sobreporGrafo);
+        var bate = !q || u.n.toLowerCase().indexOf(q) >= 0;
+        poly.classList.toggle('esmaecida', Boolean(q) && !bate);
+      });
+
+      var uAtiva = (udhSelecionadaId && udhPorId[udhSelecionadaId]) || mapaUdhs.udhs[0];
+      if (uAtiva) { selecionarUdh(uAtiva); }
+    }
+
+    // Atalhos de polos em POA (visivel quando a sobreposicao de grafos esta ativa)
     var atalhosWrap = document.getElementById('grafo-atalhos');
     ['Centro Histórico', 'Cristo Redentor', 'Menino Deus', 'Restinga', 'Sarandi'].forEach(function (termo) {
       var achado = -1, melhorM = -1;
@@ -3726,20 +3707,36 @@ main.portal-main {
         b.addEventListener('click', function () {
           termoBuscaUdh = '';
           document.getElementById('busca-udh').value = '';
-          selecionarNoGrafo(achado);
+          var uAlvo = udhPorId[gNodes[achado].id];
+          if (uAlvo) { selecionarUdh(uAlvo); }
         });
         atalhosWrap.appendChild(b);
       }
     });
 
-    // Listeners das camadas principais
+    // Listeners das 4 camadas coropleticas
     var chipsCamada = Array.prototype.slice.call(document.querySelectorAll('#chips-camada-mapa .chip'));
     chipsCamada.forEach(function (btn) {
       btn.addEventListener('click', function () {
         camadaMapa = btn.getAttribute('data-camada');
         chipsCamada.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
-        atualizarModoMapa();
+        atualizarMapa();
       });
+    });
+
+    // Toggle principal de sobreposicao dos grafos sobre qualquer uma das 4 camadas
+    document.getElementById('toggle-sobrepor-grafo').addEventListener('click', function () {
+      sobreporGrafo = !sobreporGrafo;
+      this.setAttribute('aria-pressed', sobreporGrafo ? 'true' : 'false');
+      if (sobreporGrafo && (!udhSelecionadaId || idParaGIdx[udhSelecionadaId] === undefined)) {
+        // Se a UDH atual nao estiver no recorte de 235 UDHs, foca no maior polo CNES (Centro Historico)
+        var idxHub = 0, maiorM = -1;
+        gNodes.forEach(function (no, i) { if (no.m > maiorM) { maiorM = no.m; idxHub = i; } });
+        if (gNodes[idxHub] && udhPorId[gNodes[idxHub].id]) {
+          udhSelecionadaId = gNodes[idxHub].id;
+        }
+      }
+      atualizarMapa();
     });
 
     // Listeners da sub-barra de grafos
@@ -3748,7 +3745,7 @@ main.portal-main {
       btn.addEventListener('click', function () {
         grafoAtivo = btn.getAttribute('data-grafo');
         chipsTipo.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
-        selecionarNoGrafo(noSelIdx >= 0 ? noSelIdx : 0);
+        atualizarMapa();
       });
     });
     document.getElementById('toggle-g-vias').addEventListener('click', function () {
@@ -3764,20 +3761,14 @@ main.portal-main {
 
     document.getElementById('busca-udh').addEventListener('input', function (ev) {
       termoBuscaUdh = ev.target.value;
-      if (camadaMapa === 'grafos') {
-        renderizarListaGrafo(noSelIdx);
-      } else {
-        atualizarModoMapa();
-      }
+      atualizarMapa();
     });
 
-    // Inicia no maior polo CNES de POA (Centro Historico) na camada Grafos
-    var idxInicial = 0, maiorMassa = -1;
-    gNodes.forEach(function (no, i) { if (no.m > maiorMassa) { maiorMassa = no.m; idxInicial = i; } });
-    noSelIdx = idxInicial;
-    if (gNodes[idxInicial]) { udhSelecionadaId = gNodes[idxInicial].id; }
+    // Inicia no padrao original: IVS + UDH de maior vulnerabilidade (sem sobreposicao ligada)
+    var maisVuln = mapaUdhs.udhs.slice().sort(function (a, b) { return (b.ivs || 0) - (a.ivs || 0); })[0];
+    if (maisVuln) { udhSelecionadaId = maisVuln.id; }
     aplicarViewBox();
-    atualizarModoMapa();
+    atualizarMapa();
   })();
 
   /* Série histórica VIGIAR Porto Alegre (104 semanas 2024-2025) */
