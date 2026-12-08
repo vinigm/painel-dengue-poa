@@ -824,12 +824,20 @@ main.portal-main {
   width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85;
 }
 .grafo-subbarra {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-  padding: 9px 12px; margin: -4px 0 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 13px; margin: -4px 0 12px;
   background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px;
 }
 .grafo-subbarra[hidden] { display: none; }
+.grafo-subbarra-topo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+}
 .grafo-subbarra .chips { margin: 0; }
+.grafo-visao-desc {
+  margin: 0; padding-top: 8px; border-top: 1px solid var(--linha);
+  font-size: 13px; color: var(--tinta2); line-height: 1.45;
+}
+.grafo-visao-desc strong { color: var(--turquesa); font-weight: 700; }
 .udh-poly.com-grafo { opacity: .42; }
 .udh-poly.com-grafo.modelada { opacity: .72; }
 .udh-poly.com-grafo.ativa { opacity: .94; }
@@ -1616,16 +1624,22 @@ main.portal-main {
           </div>
 
           <div class="grafo-subbarra" id="grafo-subbarra" hidden>
-            <div class="chips" id="chips-grafo-tipo" role="group" aria-label="Tipo de grafo entre UDHs">
-              <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true">Captação OSM + CNES</button>
-              <button type="button" class="chip" data-grafo="grav" aria-pressed="false">Polos de Saúde (W_grav)</button>
-              <button type="button" class="chip" data-grafo="osm_road" aria-pressed="false">Viário Puro (OSM)</button>
-              <button type="button" class="chip" data-grafo="geo" aria-pressed="false">Adjacência Geográfica</button>
+            <div class="grafo-subbarra-topo">
+              <div class="chips" id="chips-grafo-tipo" role="group" aria-label="Tipo de grafo entre UDHs">
+                <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true" title="Estima de quais regiões vêm os pacientes atendidos nos serviços desta UDH (rotas OSM + rede CNES)">Captação OSM + CNES</button>
+                <button type="button" class="chip" data-grafo="grav" aria-pressed="false" title="Liga cada região aos principais polos assistenciais (hospitais e grandes unidades CNES) pela distância nas vias">Polos de Saúde (W_grav)</button>
+                <button type="button" class="chip" data-grafo="osm_road" aria-pressed="false" title="Conecta regiões mais próximas pelo trajeto real em ruas e avenidas (OpenStreetMap)">Viário Puro (OSM)</button>
+                <button type="button" class="chip" data-grafo="geo" aria-pressed="false" title="Conecta apenas regiões vizinhas por fronteira ou proximidade territorial direta">Adjacência Geográfica</button>
+              </div>
+              <div class="chips" id="chips-grafo-camadas" role="group" aria-label="Camadas da sobreposição em grafos">
+                <button type="button" class="chip" id="toggle-g-vias" aria-pressed="true">Malha viária (OSM)</button>
+                <button type="button" class="chip" id="toggle-g-bg" aria-pressed="true">Rede completa</button>
+              </div>
             </div>
-            <div class="chips" id="chips-grafo-camadas" role="group" aria-label="Camadas da sobreposição em grafos">
-              <button type="button" class="chip" id="toggle-g-vias" aria-pressed="true">Malha viária (OSM)</button>
-              <button type="button" class="chip" id="toggle-g-bg" aria-pressed="true">Rede completa</button>
-            </div>
+            <p class="grafo-visao-desc" id="grafo-visao-desc">
+              <strong id="grafo-visao-titulo">Captação de atendimento (OSM + CNES):</strong>
+              <span id="grafo-visao-texto">estima de quais regiões (UDHs) tendem a vir os pacientes que buscam os serviços de saúde desta UDH, combinando rotas reais nas ruas e oferta assistencial.</span>
+            </p>
           </div>
 
           <div class="mapa-layout">
@@ -3248,20 +3262,20 @@ main.portal-main {
 
   var META_GRAFOS = {
     grav_inflow: {
-      nome: 'Captação OSM + CNES (W_grav_inflow)',
-      desc: 'Grafo direcionado de captação (W_grav_inflow): cada serviço notificante recebe sinal das 8 UDHs residenciais com maior fluxo estimado via rotas reais OSM e massa CNES pré-2024 (usado em G_GRAV_INFLOW).'
+      nome: 'Captação de atendimento (OSM + CNES)',
+      desc: 'estima de quais regiões (UDHs) tendem a vir os pacientes atendidos nos serviços de saúde desta UDH, combinando rotas reais nas ruas (OSM) e a oferta da rede assistencial (CNES).'
     },
     grav: {
-      nome: 'Polos de Saúde (W_grav)',
-      desc: 'Grafo gravitacional por polos de saúde (W_grav): cada UDH conecta-se aos 8 principais polos CNES ponderados pela distância real na malha viária OSM (usado em G_GRAV e V2_GRAV_NB).'
+      nome: 'Polos de saúde (W_grav)',
+      desc: 'conecta cada região aos principais polos assistenciais que concentram atendimentos (como hospitais e grandes unidades do CNES), ponderados pela distância real na malha viária.'
     },
     osm_road: {
-      nome: 'Viário Puro (W_osm_road)',
-      desc: 'Grafo viário puro (W_osm_road): conecta cada UDH aos vizinhos mais próximos pela distância real em quilômetros nas vias do OpenStreetMap (usado em G_OSM_ROAD).'
+      nome: 'Proximidade viária (OSM)',
+      desc: 'liga cada UDH às regiões mais próximas pelo trajeto real em ruas e avenidas (OpenStreetMap), refletindo a circulação urbana independentemente do porte da rede de saúde.'
     },
     geo: {
-      nome: 'Adjacência Geográfica (graph_geo)',
-      desc: 'Grafo de adjacência geográfica (graph_geo): conecta UDHs espacialmente vizinhas por proximidade/fronteira territorial (usado no modelo G).'
+      nome: 'Adjacência geográfica',
+      desc: 'conecta apenas UDHs vizinhas por proximidade ou fronteira territorial direta, funcionando como referência espacial simples de contiguidade entre territórios.'
     }
   };
 
@@ -3706,10 +3720,12 @@ main.portal-main {
       if (sobreporGrafo) {
         gRoads.style.display = mostrarVias ? '' : 'none';
         gBgEdges.style.display = mostrarRedeBg ? '' : 'none';
+        document.getElementById('grafo-visao-titulo').textContent = META_GRAFOS[grafoAtivo].nome + ':';
+        document.getElementById('grafo-visao-texto').textContent = META_GRAFOS[grafoAtivo].desc;
       }
 
       document.getElementById('nota-mapa-rodape').textContent = sobreporGrafo
-        ? META_GRAFOS[grafoAtivo].desc
+        ? 'As conexões mostram a estrutura territorial real utilizada na modelagem intraurbana em grafos (235 UDHs de Porto Alegre). Os indicadores de fundo (AVS/Censo 2010 e CNES jul/2026) são fotografias estáticas e não entram no modelo municipal v44 abaixo.'
         : 'UDHs são recortes homogêneos de vulnerabilidade (não equivalem necessariamente a bairros). Os indicadores acima são fotografias territoriais estáticas (AVS/Censo 2010 e CNES jul/2026) — não exibem previsões de dengue por UDH nem entram como preditores no modelo municipal v44 abaixo.';
 
       var q = termoBuscaUdh.trim().toLowerCase();
