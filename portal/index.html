@@ -833,6 +833,14 @@ main.portal-main {
 .udh-poly.com-grafo { opacity: .42; }
 .udh-poly.com-grafo.modelada { opacity: .72; }
 .udh-poly.com-grafo.ativa { opacity: .94; }
+.udh-poly.fundo-neutro { fill: #f1f4f8; stroke: rgba(100, 116, 139, .34); stroke-dasharray: 2.2 2; opacity: 1; }
+.udh-poly.fundo-neutro.modelada { fill: #e3eaf3; stroke: rgba(71, 85, 105, .36); stroke-dasharray: none; opacity: 1; }
+.udh-poly.fundo-neutro.modelada:hover { fill: #d4e2f4; }
+.udh-poly.fundo-neutro.ativa { fill: rgba(30, 175, 157, .24); stroke: var(--turquesa); stroke-dasharray: none; opacity: 1; }
+:root[data-theme="dark"] .udh-poly.fundo-neutro { fill: #151c29; stroke: rgba(148, 163, 184, .22); }
+:root[data-theme="dark"] .udh-poly.fundo-neutro.modelada { fill: #202b3e; stroke: rgba(148, 163, 184, .3); }
+:root[data-theme="dark"] .udh-poly.fundo-neutro.modelada:hover { fill: #293852; }
+:root[data-theme="dark"] .udh-poly.fundo-neutro.ativa { fill: rgba(44, 201, 182, .24); stroke: var(--turquesa-vivo); }
 
 .grafo-via-sec { fill: none; stroke: #334155; opacity: .36; pointer-events: none; }
 .grafo-via-major { fill: none; stroke: #1e293b; opacity: .68; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
@@ -1599,6 +1607,7 @@ main.portal-main {
               <button type="button" class="chip" data-camada="idhm" aria-pressed="false">IDHM · Desenvolvimento Humano</button>
               <button type="button" class="chip" data-camada="inc" aria-pressed="false">Renda per Capita (R$)</button>
               <button type="button" class="chip" data-camada="cnes" aria-pressed="false">Estabelecimentos CNES</button>
+              <button type="button" class="chip" data-camada="neutro" aria-pressed="false">Sem cor (só UDHs)</button>
             </div>
             <button type="button" class="chip chip-overlay-grafo" id="toggle-sobrepor-grafo" aria-pressed="false">
               <span class="chip-overlay-dot" aria-hidden="true"></span>
@@ -3434,24 +3443,29 @@ main.portal-main {
       ajustarZoom(zoom * fator, sx, sy);
     }, { passive: false });
 
-    var arrastando = false, inicioX = 0, inicioY = 0, inicioVbX = 0, inicioVbY = 0;
+    var arrastando = false, capturouPonteiro = false, inicioX = 0, inicioY = 0, inicioVbX = 0, inicioVbY = 0;
     wrap.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0 && ev.pointerType === 'mouse') { return; }
       arrastando = true;
+      capturouPonteiro = false;
       arrastouRecentemente = false;
       inicioX = ev.clientX;
       inicioY = ev.clientY;
       inicioVbX = vbX;
       inicioVbY = vbY;
-      wrap.classList.add('arrastando');
-      if (wrap.setPointerCapture) { try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
     });
     wrap.addEventListener('pointermove', function (ev) {
       if (!arrastando) { return; }
       var dxPx = ev.clientX - inicioX;
       var dyPx = ev.clientY - inicioY;
-      if (Math.hypot(dxPx, dyPx) > 4) { arrastouRecentemente = true; }
       if (zoom <= 1.01) { return; }
+      if (!capturouPonteiro && Math.hypot(dxPx, dyPx) > 4) {
+        arrastouRecentemente = true;
+        capturouPonteiro = true;
+        wrap.classList.add('arrastando');
+        if (wrap.setPointerCapture) { try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
+      }
+      if (!capturouPonteiro) { return; }
       var rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) { return; }
       var vbW = W0 / zoom, vbH = H0 / zoom;
@@ -3463,7 +3477,10 @@ main.portal-main {
       if (!arrastando) { return; }
       arrastando = false;
       wrap.classList.remove('arrastando');
-      if (ev && wrap.releasePointerCapture) { try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {} }
+      if (capturouPonteiro && ev && wrap.releasePointerCapture) {
+        try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
+      }
+      capturouPonteiro = false;
       if (arrastouRecentemente) {
         window.setTimeout(function () { arrastouRecentemente = false; }, 60);
       }
@@ -3567,7 +3584,8 @@ main.portal-main {
     }
 
     function renderizarListaLateral() {
-      var cfg = CONFIG_CAMADAS[camadaMapa];
+      var ehNeutro = camadaMapa === 'neutro';
+      var cfg = ehNeutro ? null : CONFIG_CAMADAS[camadaMapa];
       var lista = document.getElementById('lista-udhs');
       var q = termoBuscaUdh.trim().toLowerCase();
       lista.textContent = '';
@@ -3611,23 +3629,35 @@ main.portal-main {
       var filtradas = mapaUdhs.udhs.filter(function (u) {
         return !q || u.n.toLowerCase().indexOf(q) >= 0;
       });
-      filtradas.sort(function (a, b) {
-        var va = a[camadaMapa] == null ? -1 : a[camadaMapa];
-        var vb = b[camadaMapa] == null ? -1 : b[camadaMapa];
-        return (va - vb) * cfg.ordem;
-      });
+      if (ehNeutro) {
+        filtradas.sort(function (a, b) {
+          var ma = idParaGIdx[a.id] !== undefined ? gNodes[idParaGIdx[a.id]].m : -1;
+          var mb = idParaGIdx[b.id] !== undefined ? gNodes[idParaGIdx[b.id]].m : -1;
+          return mb - ma;
+        });
+        document.getElementById('titulo-lista-udh').textContent = 'UDHs de Porto Alegre (por massa CNES)';
+      } else {
+        filtradas.sort(function (a, b) {
+          var va = a[camadaMapa] == null ? -1 : a[camadaMapa];
+          var vb = b[camadaMapa] == null ? -1 : b[camadaMapa];
+          return (va - vb) * cfg.ordem;
+        });
+        document.getElementById('titulo-lista-udh').textContent =
+          camadaMapa === 'ivs' ? 'Maior vulnerabilidade (IVS)' :
+          camadaMapa === 'idhm' ? 'Menor IDHM (prioridade social)' :
+          camadaMapa === 'inc' ? 'Menor renda per capita' : 'Maior concentração de unidades CNES';
+      }
       document.getElementById('contagem-lista-udh').textContent = filtradas.length + ' de ' + mapaUdhs.udhs.length + ' UDHs';
-      document.getElementById('titulo-lista-udh').textContent =
-        camadaMapa === 'ivs' ? 'Maior vulnerabilidade (IVS)' :
-        camadaMapa === 'idhm' ? 'Menor IDHM (prioridade social)' :
-        camadaMapa === 'inc' ? 'Menor renda per capita' : 'Maior concentração de unidades CNES';
 
       filtradas.slice(0, 60).forEach(function (u) {
         var btn = elemento('button', 'udh-row-btn' + (u.id === udhSelecionadaId ? ' ativa' : ''));
         btn.type = 'button';
         btn.setAttribute('data-id', u.id);
         btn.appendChild(elemento('span', '', u.n));
-        btn.appendChild(elemento('span', 'udh-row-val', cfg.fmt(u[camadaMapa])));
+        var valTxt = ehNeutro
+          ? (idParaGIdx[u.id] !== undefined ? 'M ' + formatoDuasCasas.format(gNodes[idParaGIdx[u.id]].m) : 'fora do grafo')
+          : cfg.fmt(u[camadaMapa]);
+        btn.appendChild(elemento('span', 'udh-row-val', valTxt));
         btn.addEventListener('click', function () {
           if (q && sobreporGrafo) {
             termoBuscaUdh = '';
@@ -3660,10 +3690,14 @@ main.portal-main {
     }
 
     function atualizarMapa() {
-      var cfg = CONFIG_CAMADAS[camadaMapa];
-      document.getElementById('legenda-min').textContent = cfg.minTxt;
-      document.getElementById('legenda-max').textContent = cfg.maxTxt;
-      document.getElementById('legenda-barra').style.background = cfg.gradiente;
+      var ehNeutro = camadaMapa === 'neutro';
+      var cfg = ehNeutro ? null : CONFIG_CAMADAS[camadaMapa];
+      document.getElementById('legenda-coropletica').hidden = ehNeutro;
+      if (!ehNeutro) {
+        document.getElementById('legenda-min').textContent = cfg.minTxt;
+        document.getElementById('legenda-max').textContent = cfg.maxTxt;
+        document.getElementById('legenda-barra').style.background = cfg.gradiente;
+      }
 
       document.getElementById('grafo-subbarra').hidden = !sobreporGrafo;
       document.getElementById('legenda-grafo-box').hidden = !sobreporGrafo;
@@ -3682,8 +3716,13 @@ main.portal-main {
       mapaUdhs.udhs.forEach(function (u) {
         var poly = elementosPolyUdh[u.id];
         if (!poly) { return; }
-        poly.setAttribute('fill', cfg.cor(u[camadaMapa]));
-        poly.classList.toggle('com-grafo', sobreporGrafo);
+        poly.classList.toggle('fundo-neutro', ehNeutro);
+        poly.classList.toggle('com-grafo', sobreporGrafo && !ehNeutro);
+        if (ehNeutro) {
+          poly.removeAttribute('fill');
+        } else {
+          poly.setAttribute('fill', cfg.cor(u[camadaMapa]));
+        }
         var bate = !q || u.n.toLowerCase().indexOf(q) >= 0;
         poly.classList.toggle('esmaecida', Boolean(q) && !bate);
       });
@@ -3714,28 +3753,36 @@ main.portal-main {
       }
     });
 
-    // Listeners das 4 camadas coropleticas
-    var chipsCamada = Array.prototype.slice.call(document.querySelectorAll('#chips-camada-mapa .chip'));
-    chipsCamada.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        camadaMapa = btn.getAttribute('data-camada');
-        chipsCamada.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
-        atualizarMapa();
-      });
-    });
-
-    // Toggle principal de sobreposicao dos grafos sobre qualquer uma das 4 camadas
-    document.getElementById('toggle-sobrepor-grafo').addEventListener('click', function () {
-      sobreporGrafo = !sobreporGrafo;
-      this.setAttribute('aria-pressed', sobreporGrafo ? 'true' : 'false');
-      if (sobreporGrafo && (!udhSelecionadaId || idParaGIdx[udhSelecionadaId] === undefined)) {
-        // Se a UDH atual nao estiver no recorte de 235 UDHs, foca no maior polo CNES (Centro Historico)
+    function ativarHubPadraoSeNecessario() {
+      if (!udhSelecionadaId || idParaGIdx[udhSelecionadaId] === undefined) {
         var idxHub = 0, maiorM = -1;
         gNodes.forEach(function (no, i) { if (no.m > maiorM) { maiorM = no.m; idxHub = i; } });
         if (gNodes[idxHub] && udhPorId[gNodes[idxHub].id]) {
           udhSelecionadaId = gNodes[idxHub].id;
         }
       }
+    }
+
+    // Listeners das camadas de fundo (4 indicadores + Sem cor)
+    var chipsCamada = Array.prototype.slice.call(document.querySelectorAll('#chips-camada-mapa .chip'));
+    chipsCamada.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        camadaMapa = btn.getAttribute('data-camada');
+        chipsCamada.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
+        if (camadaMapa === 'neutro' && !sobreporGrafo) {
+          sobreporGrafo = true;
+          document.getElementById('toggle-sobrepor-grafo').setAttribute('aria-pressed', 'true');
+          ativarHubPadraoSeNecessario();
+        }
+        atualizarMapa();
+      });
+    });
+
+    // Toggle principal de sobreposicao dos grafos sobre qualquer camada
+    document.getElementById('toggle-sobrepor-grafo').addEventListener('click', function () {
+      sobreporGrafo = !sobreporGrafo;
+      this.setAttribute('aria-pressed', sobreporGrafo ? 'true' : 'false');
+      if (sobreporGrafo) { ativarHubPadraoSeNecessario(); }
       atualizarMapa();
     });
 
