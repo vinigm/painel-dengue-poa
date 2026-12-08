@@ -1626,7 +1626,7 @@ main.portal-main {
           <div class="grafo-subbarra" id="grafo-subbarra" hidden>
             <div class="grafo-subbarra-topo">
               <div class="chips" id="chips-grafo-tipo" role="group" aria-label="Tipo de grafo entre UDHs">
-                <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true" title="Estima de quais regiões vêm os pacientes atendidos nos serviços desta UDH (rotas OSM + rede CNES)">Captação OSM + CNES</button>
+                <button type="button" class="chip" data-grafo="grav_inflow" aria-pressed="true" title="Estima quais UDHs têm maior potencial de impacto nas notificações dos serviços desta UDH (dados agregados de rotas OSM, população e CNES)">Captação OSM + CNES</button>
                 <button type="button" class="chip" data-grafo="grav" aria-pressed="false" title="Liga cada região aos principais polos assistenciais (hospitais e grandes unidades CNES) pela distância nas vias">Polos de Saúde (W_grav)</button>
                 <button type="button" class="chip" data-grafo="osm_road" aria-pressed="false" title="Conecta regiões mais próximas pelo trajeto real em ruas e avenidas (OpenStreetMap)">Viário Puro (OSM)</button>
                 <button type="button" class="chip" data-grafo="geo" aria-pressed="false" title="Conecta apenas regiões vizinhas por fronteira ou proximidade territorial direta">Adjacência Geográfica</button>
@@ -1638,7 +1638,7 @@ main.portal-main {
             </div>
             <p class="grafo-visao-desc" id="grafo-visao-desc">
               <strong id="grafo-visao-titulo">Captação de atendimento (OSM + CNES):</strong>
-              <span id="grafo-visao-texto">estima de quais regiões (UDHs) tendem a vir os pacientes que buscam os serviços de saúde desta UDH, combinando rotas reais nas ruas e oferta assistencial.</span>
+              <span id="grafo-visao-texto">estima quais regiões (UDHs) têm maior potencial de impacto nas notificações dos serviços de saúde desta UDH, usando apenas dados agregados de rotas viárias (OSM), população e oferta assistencial (CNES).</span>
             </p>
           </div>
 
@@ -1815,7 +1815,7 @@ main.portal-main {
                   <td class="num">4,65</td>
                   <td class="num">3,27</td>
                   <td class="num">0,191</td>
-                  <td>Fluxo residencial → serviço notificante via rotas OSM</td>
+                  <td>Área de influência agregada → serviço notificante via rotas OSM</td>
                 </tr>
                 <tr class="linha-destaque">
                   <td><strong>STGformer · Atenção Municipal</strong> (<code>T_GLOBAL</code>)</td>
@@ -3263,7 +3263,7 @@ main.portal-main {
   var META_GRAFOS = {
     grav_inflow: {
       nome: 'Captação de atendimento (OSM + CNES)',
-      desc: 'estima de quais regiões (UDHs) tendem a vir os pacientes atendidos nos serviços de saúde desta UDH, combinando rotas reais nas ruas (OSM) e a oferta da rede assistencial (CNES).'
+      desc: 'estima quais regiões (UDHs) têm maior potencial de impacto nas notificações dos serviços de saúde desta UDH, usando apenas dados agregados de rotas viárias (OSM), população e oferta assistencial (CNES).'
     },
     grav: {
       nome: 'Polos de saúde (W_grav)',
