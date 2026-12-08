@@ -1283,7 +1283,7 @@ main.portal-main {
             <span class="hero-kicker">Versão Beta · UFRGS · UNIPAMPA · SMS Porto Alegre</span>
             <h1>Inteligência epidemiológica unificada para dengue em Porto Alegre</h1>
             <p>
-              Reunimos <strong>MI-Aedes + casos confirmados</strong>, <strong>alertas precoces de notificações</strong> e <strong>modelagem intraurbana em grafos por UDH</strong> em uma plataforma pronta para evoluir com a SMS-POA.
+              Reunimos <strong>MI-Aedes + casos confirmados</strong>, <strong>alertas precoces de notificações</strong> e <strong>previsão por região em grafos (UDHs)</strong> em uma plataforma pronta para evoluir com a SMS-POA.
             </p>
             <div class="hero-acoes">
               <button type="button" class="btn-hero-primario" data-ir="previsao-casos">Previsão (MI-Aedes)</button>
@@ -1296,7 +1296,7 @@ main.portal-main {
             <ul class="hero-lista">
               <li><span class="hero-check">✓</span><span><strong>Sinal precoce (4 sem):</strong> antecipa demanda antes da confirmação laboratorial.</span></li>
               <li><span class="hero-check">✓</span><span><strong>Uso real do MI-Aedes:</strong> conecta armadilhas ao Plano de Contingência 2026.</span></li>
-              <li><span class="hero-check">✓</span><span><strong>Foco territorial:</strong> modelagem em grafos por UDH (235 UDHs no painel POA), mapa de 335 UDHs e rota para <strong>bairros</strong>.</span></li>
+              <li><span class="hero-check">✓</span><span><strong>Foco territorial:</strong> previsão por região em grafos (235 UDHs em POA), mapa de 335 UDHs e rota para <strong>bairros</strong>.</span></li>
             </ul>
           </div>
         </div>
@@ -1313,9 +1313,9 @@ main.portal-main {
             <span class="kpi-detalhe">Precision@top20% de <strong>100%</strong> (teste 2025)</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-rotulo">Grafos / UDHs · POA</span>
-            <span class="kpi-valor turquesa">MAE 4,31 · WIS 2,65</span>
-            <span class="kpi-detalhe">Previsão intraurbana 4 sem (235 UDHs · 2023–24)</span>
+            <span class="kpi-rotulo">Erro em Notificações</span>
+            <span class="kpi-valor turquesa">−48,5%</span>
+            <span class="kpi-detalhe">Menos erro por UDH em 4 sem via grafos vs. histórico sazonal (2023–24)</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-rotulo">Território POA</span>
@@ -1329,11 +1329,11 @@ main.portal-main {
           <ol class="fluxo" aria-label="Ciclo integrado de vigilância">
             <li class="fluxo-caixa"><strong>1. Dados de POA</strong><span>MI-Aedes · SINAN · Clima · UDHs</span></li>
             <li class="seta" aria-hidden="true"></li>
-            <li class="fluxo-caixa"><strong>2. Alerta (4 sem)</strong><span>Notificações suspeitas (Silmara)</span></li>
+            <li class="fluxo-caixa"><strong>2. Alerta (4 sem)</strong><span>Notificações (Silmara) + grafos por UDH (Guilherme)</span></li>
             <li class="seta" aria-hidden="true"></li>
             <li class="fluxo-caixa"><strong>3. Casos &amp; Estágio</strong><span>MI-Aedes 1s–3m (Vinícius)</span></li>
             <li class="seta" aria-hidden="true"></li>
-            <li class="fluxo-caixa"><strong>4. Foco por UDH</strong><span>Grafos intraurbanos &amp; mapa (Guilherme)</span></li>
+            <li class="fluxo-caixa"><strong>4. Ação Focalizada</strong><span>Priorização por UDH / bairro</span></li>
           </ol>
         </div>
 
